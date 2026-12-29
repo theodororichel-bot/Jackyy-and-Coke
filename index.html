@@ -1,0 +1,3140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#260808" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Jackyy and coke</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;900&family=Crimson+Pro:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root { color-scheme: dark; forced-color-adjust: none; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #260808 !important; color: #fffbeb !important;
+      font-family: 'Crimson Pro', Georgia, serif;
+      touch-action: none;
+    }
+    .font-wow-title { font-family: 'Cinzel Decorative', 'Cinzel', serif; }
+    .font-wow { font-family: 'Cinzel', serif; }
+
+    /* Marihuana / Zaza skin global hue shift & gentle screen wave */
+    @keyframes zazaWave {
+      0%   { filter: hue-rotate(0deg); transform: rotate(-0.6deg) scale(1.015); }
+      25%  { filter: hue-rotate(90deg); transform: rotate(0.4deg) scale(1.022) translateX(3px); }
+      50%  { filter: hue-rotate(180deg); transform: rotate(0.7deg) scale(1.015) translateY(-2px); }
+      75%  { filter: hue-rotate(270deg); transform: rotate(-0.4deg) scale(1.022) translateX(-3px); }
+      100% { filter: hue-rotate(360deg); transform: rotate(-0.6deg) scale(1.015); }
+    }
+    body.zaza-active {
+      animation: zazaWave 8s linear infinite;
+    }
+
+    @keyframes goldShimmer {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .gold-skin-card {
+      background: linear-gradient(120deg, rgba(120, 83, 12, 0.72), rgba(245, 195, 75, 0.42), rgba(92, 60, 8, 0.75)) !important;
+      background-size: 200% 200%;
+      animation: goldShimmer 3.2s ease infinite;
+      border-color: #fde047 !important;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
+    }
+
+    /* Safe-area insets for notched phones (iPhone Dynamic Island / Android cutouts) */
+    #hud {
+      top: max(0.75rem, env(safe-area-inset-top));
+      left: max(0.75rem, env(safe-area-inset-left));
+    }
+    #btn-pause {
+      top: max(0.75rem, env(safe-area-inset-top));
+      right: max(0.75rem, env(safe-area-inset-right));
+    }
+
+    /* Ornate World of Warcraft / Blackrock Depths dark iron & gold panel (main dialogs only) */
+    .wow-panel {
+      background: linear-gradient(180deg, rgba(44, 23, 18, 0.94) 0%, rgba(18, 9, 10, 0.97) 100%);
+      border: 2px solid #c89b3c;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 226, 148, 0.28),
+        inset 0 0 26px rgba(0, 0, 0, 0.85),
+        0 10px 32px rgba(0, 0, 0, 0.85);
+      position: relative;
+    }
+    .wow-panel::before, .wow-panel::after {
+      content: '';
+      position: absolute;
+      width: 10px; height: 10px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #ffe699, #9a6b1b 70%, #3d2608 100%);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.9);
+      pointer-events: none;
+    }
+    .wow-panel::before { top: 6px; left: 6px; }
+    .wow-panel::after { top: 6px; right: 6px; }
+
+    /* Clean rivet-free HUD cards & badges (zero gold corner dots blocking text) */
+    .hud-card {
+      background: linear-gradient(180deg, rgba(40, 20, 16, 0.92) 0%, rgba(16, 8, 9, 0.95) 100%);
+      border: 1.5px solid rgba(200, 155, 60, 0.78);
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.75), 0 4px 14px rgba(0, 0, 0, 0.7);
+    }
+
+    .wow-gold-text {
+      background: linear-gradient(180deg, #fff4bd 0%, #f5c34b 52%, #b87b16 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.92));
+    }
+
+    .wow-btn {
+      background: linear-gradient(180deg, #a31f1f 0%, #6e1111 52%, #420808 100%);
+      border: 2px solid #e0ad48;
+      color: #ffefc2 !important;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 228, 150, 0.45),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.65),
+        0 4px 14px rgba(0, 0, 0, 0.78);
+      transition: transform 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .wow-btn:hover { filter: brightness(1.15); }
+    .wow-btn:active { transform: translateY(2px) scale(0.98); }
+    .wow-btn:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(0.4); }
+
+    .wow-btn-secondary {
+      background: linear-gradient(180deg, #3f2f26 0%, #241813 55%, #140c0a 100%);
+      border: 2px solid #b58938;
+      color: #f6df9d !important;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: inset 0 1px 0 rgba(255, 224, 140, 0.25), 0 4px 10px rgba(0,0,0,0.72);
+      transition: transform 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .wow-btn-secondary:hover { filter: brightness(1.18); }
+    .wow-btn-secondary:active { transform: translateY(2px) scale(0.98); }
+
+    .wow-tab-active {
+      background: linear-gradient(180deg, #8b1c1c 0%, #4d0d0d 100%);
+      border: 2px solid #f5c34b;
+      color: #fff4bd !important;
+    }
+    .wow-tab-inactive {
+      background: rgba(20, 10, 10, 0.72);
+      border: 2px solid #6b4e1e;
+      color: #c8b282 !important;
+    }
+
+    /* Bot Rogue announcement: 25% smaller & 50% more transparent yellowish-orange */
+    .rogue-banner-bg {
+      background: rgba(255, 165, 20, 0.07);
+      border: 1px solid rgba(255, 196, 70, 0.28);
+      backdrop-filter: blur(1.5px);
+      -webkit-backdrop-filter: blur(1.5px);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float { animation: floatSlow 3.5s ease-in-out infinite; }
+
+    @keyframes hurtPulse {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 0.72; }
+    }
+    .hurt-flash { animation: hurtPulse 0.33s ease-in-out 3; }
+
+    @keyframes countdownPop {
+      0% { transform: scale(1.6); opacity: 0; }
+      25% { transform: scale(1.0); opacity: 1; }
+      85% { transform: scale(0.95); opacity: 1; }
+      100% { transform: scale(0.6); opacity: 0; }
+    }
+    .countdown-pop { animation: countdownPop 1s ease-out forwards; }
+
+    /* Credits Roll Animation */
+    @keyframes creditsScroll {
+      0% { transform: translateY(100vh); }
+      100% { transform: translateY(-120%); }
+    }
+    .credits-roll {
+      animation: creditsScroll 32s linear forwards;
+    }
+
+    canvas { display: block; }
+  </style>
+</head>
+<body class="text-amber-50">
+  <!-- 3D Runner & Cutscene Canvas -->
+  <canvas id="game-canvas" class="fixed inset-0 w-full h-full z-0"></canvas>
+
+  <!-- Danger / Hurt Vignette -->
+  <div id="danger-overlay" class="fixed inset-0 pointer-events-none z-10 opacity-0 transition-opacity duration-200"
+       style="box-shadow: inset 0 0 130px 38px rgba(220, 38, 38, 0.88);"></div>
+
+  <!-- Cutscene Suspense Fade Overlay (dim -> bright) -->
+  <div id="cutscene-fade" class="fixed inset-0 pointer-events-none z-20 hidden bg-black" style="opacity:0;"></div>
+
+  <!-- Full-screen Pop-up Image Overlay (2s pause, stretched edge-to-edge 100vw x 100vh) -->
+  <div id="popup-overlay" class="fixed inset-0 z-50 hidden bg-black">
+    <img id="popup-img" src="" alt="Event" style="width:100vw;height:100vh;object-fit:fill;display:block;" />
+  </div>
+
+  <!-- 3-Second Unpause Countdown Overlay -->
+  <div id="countdown-overlay" class="fixed inset-0 z-50 hidden items-center justify-center pointer-events-none bg-black/30">
+    <div id="countdown-number" class="font-wow-title text-8xl sm:text-9xl wow-gold-text drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)]">3</div>
+  </div>
+
+  <!-- In-Game Top-Left HUD (Score + Gold + Compact Power-Ups & Banners under Score) -->
+  <div id="hud" class="fixed top-3 left-3 sm:top-4 sm:left-5 z-20 hidden flex-col gap-1.5 pointer-events-none">
+    <div class="hud-card rounded-lg px-3.5 py-2 flex items-center gap-4">
+      <div>
+        <div class="font-wow text-[9px] uppercase tracking-widest text-amber-300/80 leading-none">Score</div>
+        <div id="hud-score" class="font-wow-title text-xl sm:text-2xl wow-gold-text leading-tight">0</div>
+      </div>
+      <div class="w-px h-7 bg-amber-500/30"></div>
+      <div>
+        <div class="font-wow text-[9px] uppercase tracking-widest text-amber-300/80 leading-none">Gold</div>
+        <div id="hud-coins" class="font-wow text-base sm:text-lg text-yellow-300 leading-tight font-bold">0</div>
+      </div>
+    </div>
+
+    <!-- Compact Active Buff Badges directly under Score -->
+    <div class="flex flex-wrap items-center gap-1.5">
+      <div id="badge-gustav" class="hidden hud-card rounded-md px-2 py-1 flex items-center gap-1.5 border border-purple-400/85" style="background: rgba(58,18,84,0.9);">
+        <span class="text-xs leading-none">💀</span>
+        <span class="font-wow text-[10px] font-bold uppercase tracking-wider text-purple-200 leading-none">Gustav</span>
+        <span class="font-wow text-[9px] font-bold uppercase tracking-wider text-purple-300/90 leading-none">Ready</span>
+      </div>
+
+      <div id="badge-rogue" class="hidden hud-card rounded-md px-2 py-1 flex items-center gap-1.5 border border-sky-400/80" style="background: rgba(12,50,82,0.88);">
+        <span class="text-xs leading-none">🗡️</span>
+        <span class="font-wow text-[10px] font-bold uppercase tracking-wider text-sky-200 leading-none">Rogue</span>
+        <span id="badge-rogue-time" class="font-wow text-[10px] text-sky-100 leading-none">20s</span>
+      </div>
+
+      <div id="badge-jan" class="hidden hud-card rounded-md px-2 py-1 flex items-center gap-1.5 border border-emerald-400/85" style="background: rgba(14,56,28,0.9);">
+        <span class="text-xs leading-none">🏹</span>
+        <span class="font-wow text-[10px] font-bold uppercase tracking-wider text-emerald-200 leading-none">Jan</span>
+        <span id="badge-jan-time" class="font-wow text-[10px] text-emerald-100 leading-none">8s</span>
+      </div>
+
+      <div id="badge-mayor" class="hidden hud-card rounded-md px-2 py-1 flex items-center gap-1.5 border border-yellow-400/90" style="background: rgba(78,56,12,0.9);">
+        <span class="text-xs leading-none">🛡️</span>
+        <span class="font-wow text-[10px] font-bold uppercase tracking-wider text-yellow-200 leading-none">Shield</span>
+        <span id="badge-mayor-info" class="font-wow text-[10px] text-yellow-100 leading-none">3 · 20s</span>
+      </div>
+    </div>
+
+    <!-- Compact Bot Rogue Announcement Banner -->
+    <div id="rogue-banner" class="hidden rogue-banner-bg rounded-md px-2 py-0.5 w-fit max-w-[60vw]">
+      <div id="rogue-banner-text" class="font-wow-title text-[9px] sm:text-[10px] tracking-wider text-amber-100 leading-tight drop-shadow-[0_1px_3px_rgba(146,64,14,0.9)]">
+        rogue has joined your party!
+      </div>
+    </div>
+
+    <!-- Compact Raw Mayor Divine Shield Banner -->
+    <div id="mayor-banner" class="hidden rounded-md px-2.5 py-1 w-fit max-w-[68vw] border border-yellow-400/80 shadow-lg" style="background: rgba(120, 88, 12, 0.78); backdrop-filter: blur(2px);">
+      <div id="mayor-banner-text" class="font-wow text-[10px] sm:text-xs font-bold tracking-wider text-yellow-200 leading-tight whitespace-nowrap">
+        Divine shield - 3 hits remaining
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Button -->
+  <button id="btn-pause" class="hidden fixed top-3 right-3 sm:top-4 sm:right-5 z-40 wow-btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-bold">
+    ⏸ Pause
+  </button>
+
+  <!-- Pause Menu Overlay -->
+  <div id="pause-screen" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="wow-panel rounded-2xl p-6 sm:p-7 w-full max-w-sm text-center">
+      <h2 class="font-wow-title text-3xl wow-gold-text mb-2">Paused</h2>
+      <p class="text-sm text-amber-100/75 mb-5">Take a sip, adventurer.</p>
+      <div class="flex flex-col gap-2.5">
+        <button id="btn-resume" class="wow-btn rounded-xl py-2.5 text-base">Resume</button>
+        <button id="btn-restart-wave" class="hidden wow-btn-secondary rounded-xl py-2.5 text-sm">Restart Current Wave</button>
+        <button id="btn-pause-quit" class="wow-btn-secondary rounded-xl py-2.5 text-sm">Quit to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start Screen -->
+  <div id="start-screen" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-gradient-to-b from-[#2a0a0a]/65 via-[#2a0a0a]/20 to-[#120405]/80">
+    <div class="wow-panel rounded-2xl p-6 sm:p-8 w-full max-w-md text-center animate-float">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-amber-500/55 bg-black/50 mb-3">
+        <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+        <span class="font-wow text-[11px] uppercase tracking-[0.22em] text-amber-200">Blackrock Depths</span>
+      </div>
+
+      <h1 class="font-wow-title text-4xl sm:text-5xl wow-gold-text leading-tight mb-2">
+        Jackyy<br/>and coke
+      </h1>
+      <p class="text-sm sm:text-base text-amber-100/80 mb-5">
+        Flee down the cobblestone road. Dodge wooden bar stools, stone pillars, and dark iron dwarves!
+      </p>
+
+      <div class="grid grid-cols-3 gap-2 mb-5">
+        <div class="hud-card rounded-lg p-2">
+          <div class="font-wow text-[9px] uppercase tracking-wider text-amber-300/75">Best Score</div>
+          <div id="start-best" class="font-wow text-base sm:text-lg font-bold text-amber-100">0</div>
+        </div>
+        <div class="hud-card rounded-lg p-2">
+          <div class="font-wow text-[9px] uppercase tracking-wider text-yellow-300/75">Banked Gold</div>
+          <div id="start-gold" class="font-wow text-base sm:text-lg font-bold text-yellow-300">0g</div>
+        </div>
+        <div class="hud-card rounded-lg p-2">
+          <div class="font-wow text-[9px] uppercase tracking-wider text-purple-300/75">Costume Coins</div>
+          <div id="start-costumes" class="font-wow text-base sm:text-lg font-bold text-purple-200">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mb-2.5">
+        <button id="btn-play" class="wow-btn rounded-xl py-3 text-base sm:text-lg">
+          Play
+        </button>
+        <button id="btn-start-shop" class="wow-btn-secondary rounded-xl py-3 text-sm sm:text-base">
+          Visit Shop
+        </button>
+      </div>
+      <button id="btn-endless" class="wow-btn-secondary rounded-xl py-2.5 text-sm sm:text-base w-full mb-3 border-emerald-500/70 text-emerald-200">
+        Endless
+      </button>
+
+      <div class="flex items-center justify-center gap-2">
+        <label class="wow-btn-secondary rounded-lg px-3 py-1.5 text-[11px] cursor-pointer inline-flex items-center gap-1.5">
+          <span>Load Pop-up Image</span>
+          <input id="popup-file-input" type="file" accept="image/*" class="hidden" />
+        </label>
+        <span id="popup-file-status" class="text-[11px] text-amber-200/70 italic">Built-in art</span>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-amber-500/25 text-[11px] text-amber-200/70 font-wow tracking-wider">
+        A/D or Arrows · Space/Up Jump · S/Down Duck · Swipe
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameover-screen" class="fixed inset-0 z-30 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="wow-panel rounded-2xl p-5 sm:p-7 w-full max-w-md text-center">
+      <h2 class="font-wow-title text-3xl sm:text-4xl text-red-400 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] mb-1">
+        Tak to je gg.
+      </h2>
+      <p id="gameover-reason" class="text-sm text-amber-100/80 mb-3">Your bottle shattered on the stones.</p>
+
+      <div class="rounded-xl border border-amber-500/45 bg-gradient-to-b from-[#2e0b0d] to-[#120607] p-2 mb-4 overflow-hidden">
+        <svg viewBox="0 0 360 150" class="w-full h-36 sm:h-40 mx-auto block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="cokeStream" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3b1d0e"/>
+              <stop offset="100%" stop-color="#1a0b04"/>
+            </linearGradient>
+            <linearGradient id="amberShard" x1="0" y1="0" x2="1" y2="1">
+              <stop id="go-shard-stop-1" offset="0%" stop-color="#f59e0b"/>
+              <stop id="go-shard-stop-2" offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="114" width="360" height="36" fill="#2f2624"/>
+          <path d="M0 114 H360 M45 114 V150 M115 114 V150 M195 114 V150 M275 114 V150 M0 132 H360" stroke="#161110" stroke-width="2"/>
+          <ellipse cx="185" cy="126" rx="90" ry="12" fill="#1e0c05" opacity="0.92"/>
+          <path d="M168 62 Q178 92 175 122 L187 122 Q188 92 176 62 Z" fill="url(#cokeStream)"/>
+          <circle cx="170" cy="118" r="2.5" fill="#fde68a" opacity="0.85"/>
+          <circle cx="192" cy="120" r="2" fill="#fef3c7" opacity="0.8"/>
+          <circle cx="182" cy="112" r="1.8" fill="#fef3c7" opacity="0.85"/>
+          <circle cx="164" cy="124" r="1.5" fill="#fde68a" opacity="0.7"/>
+          <circle cx="204" cy="125" r="2.2" fill="#fde68a" opacity="0.65"/>
+          <g transform="translate(115, 36) rotate(48)">
+            <rect x="-18" y="-34" width="36" height="62" rx="10" fill="#3a1c0e" stroke="#1f0e06" stroke-width="2"/>
+            <rect x="-18" y="-12" width="36" height="24" fill="#dc2626"/>
+            <text x="0" y="5" text-anchor="middle" fill="#ffffff" font-family="Georgia,serif" font-style="italic" font-weight="bold" font-size="11">COKE</text>
+            <path d="M-12 -34 L-7 -56 H7 L12 -34 Z" fill="#3a1c0e" stroke="#1f0e06" stroke-width="1.5"/>
+            <rect x="-8" y="-61" width="16" height="6" rx="2" fill="#dc2626"/>
+          </g>
+          <polygon id="go-shard-1" points="145,126 168,104 186,122 162,131" fill="url(#amberShard)" stroke="#451a03" stroke-width="1.2"/>
+          <polygon id="go-shard-2" points="184,124 206,102 222,120 198,131" fill="#d97706" stroke="#451a03" stroke-width="1.2"/>
+          <polygon id="go-shard-3" points="168,118 182,98 196,118" fill="#b45309" stroke="#451a03" stroke-width="1"/>
+          <polygon id="go-shard-4" points="132,128 148,116 154,129" fill="#92400e"/>
+          <polygon id="go-shard-5" points="218,128 236,115 242,129" fill="#b45309"/>
+          <rect id="go-label-bg" x="192" y="114" width="24" height="14" transform="rotate(-14 204 121)" fill="#1c1917" stroke="#f5c34b" stroke-width="1"/>
+          <text id="go-label-text" x="204" y="124" transform="rotate(-14 204 121)" text-anchor="middle" fill="#f5f5f4" font-family="serif" font-size="5" font-weight="bold">JACKYY</text>
+        </svg>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <div class="hud-card rounded-lg p-2">
+          <div class="font-wow text-[9px] uppercase text-amber-300/75">Score</div>
+          <div id="go-score" class="font-wow text-base sm:text-lg font-bold text-amber-100">0</div>
+        </div>
+        <div class="hud-card rounded-lg p-2">
+          <div class="font-wow text-[9px] uppercase text-yellow-300/75">Gold Earned</div>
+          <div id="go-coins" class="font-wow text-base sm:text-lg font-bold text-yellow-300">+0g</div>
+        </div>
+        <div class="hud-card rounded-lg p-2">
+          <div class="font-wow text-[9px] uppercase text-amber-300/75">Best</div>
+          <div id="go-best" class="font-wow text-base sm:text-lg font-bold text-amber-100">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button id="btn-play-again" class="wow-btn rounded-xl py-2.5 text-sm sm:text-base">
+          Play Again
+        </button>
+        <button id="btn-visit-shop" class="wow-btn-secondary rounded-xl py-2.5 text-sm sm:text-base">
+          Visit Shop
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Separate Merchant Shop Overlay with Power-Ups & Skins Tabs -->
+  <div id="shop-screen" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/82 backdrop-blur-sm">
+    <div class="wow-panel rounded-2xl p-5 sm:p-6 w-full max-w-lg text-center max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-amber-500/30 pb-2.5 mb-3">
+        <h2 class="font-wow-title text-2xl sm:text-3xl wow-gold-text">Merchant Shop</h2>
+        <div class="flex items-center gap-3">
+          <span class="font-wow text-sm font-bold text-yellow-300"><span id="shop-gold">0</span>g</span>
+          <span class="font-wow text-sm font-bold text-purple-200"><span id="shop-costumes">0</span> 🎭</span>
+          <span class="font-wow text-sm font-bold text-emerald-300"><span id="shop-zaza">0</span> 🍃</span>
+        </div>
+      </div>
+
+      <!-- Shop Tabs -->
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <button id="tab-powerups" class="wow-tab-active rounded-lg py-1.5 font-wow text-xs uppercase tracking-wider cursor-pointer">
+          Power-Ups
+        </button>
+        <button id="tab-skins" class="wow-tab-inactive rounded-lg py-1.5 font-wow text-xs uppercase tracking-wider cursor-pointer">
+          Skins (🎭)
+        </button>
+      </div>
+
+      <!-- Tab 1: Power-Ups -->
+      <div id="panel-powerups" class="space-y-3 mb-4 text-left">
+        <div class="flex items-center gap-3 rounded-xl border border-emerald-500/45 bg-black/55 p-2.5">
+          <div class="w-14 h-14 rounded-lg border-2 border-emerald-400 bg-emerald-950/85 shrink-0 overflow-hidden">
+            <svg viewBox="0 0 64 64" class="w-full h-full">
+              <circle cx="28" cy="30" r="15" fill="#22c55e" stroke="#14532d" stroke-width="2"/>
+              <path d="M16 26 L8 18 L18 22 Z" fill="#16a34a"/>
+              <path d="M40 26 L48 18 L38 22 Z" fill="#16a34a"/>
+              <circle cx="23" cy="27" r="2.5" fill="#fef08a"/>
+              <circle cx="33" cy="27" r="2.5" fill="#fef08a"/>
+              <path d="M21 38 L23 32 L25 38 Z M31 38 L33 32 L35 38 Z" fill="#fefce8"/>
+              <path d="M12 42 Q2 52 12 60" stroke="#92400e" stroke-width="3" fill="none"/>
+              <line x1="12" y1="42" x2="12" y2="60" stroke="#fef3c7" stroke-width="1"/>
+              <circle cx="50" cy="45" r="8" fill="#111827"/>
+              <polygon points="43,40 45,32 49,38" fill="#111827"/>
+              <polygon points="51,38 55,32 57,40" fill="#111827"/>
+              <circle cx="47" cy="44" r="1.5" fill="#facc15"/>
+              <circle cx="53" cy="44" r="1.5" fill="#facc15"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-wow text-sm font-bold text-emerald-300">Jan Lovec</div>
+            <div class="text-xs text-amber-100/75 leading-snug">Volley, destroys obstacles in front of Jackyy</div>
+          </div>
+          <button id="btn-buy-jan" class="wow-btn rounded-lg px-3 py-1.5 text-xs shrink-0">200g</button>
+        </div>
+
+        <div class="flex items-center gap-3 rounded-xl border border-yellow-400/65 bg-black/55 p-2.5">
+          <div class="w-14 h-14 rounded-lg border-2 border-yellow-300 bg-yellow-500/40 shrink-0 overflow-hidden">
+            <svg viewBox="0 0 64 64" class="w-full h-full">
+              <rect width="64" height="64" fill="#facc15"/>
+              <path d="M16 18 Q32 4 48 18 L51 44 L42 40 L42 22 L22 22 L22 40 L13 44 Z" fill="#14b8a6" stroke="#0f766e" stroke-width="1.5"/>
+              <ellipse cx="32" cy="28" rx="11" ry="12" fill="#9ca3af" stroke="#4b5563" stroke-width="1.5"/>
+              <circle cx="28" cy="27" r="2" fill="#fef08a"/>
+              <circle cx="36" cy="27" r="2" fill="#fef08a"/>
+              <path d="M10 62 Q14 42 32 42 Q50 42 54 62 Z" fill="#eab308" stroke="#854d0e" stroke-width="2"/>
+              <path d="M12 44 Q18 38 24 44 M40 44 Q46 38 52 44" stroke="#fef08a" stroke-width="3" fill="none"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-wow text-sm font-bold text-yellow-300">Raw Mayor</div>
+            <div class="text-xs text-amber-100/75 leading-snug">Divine shield, protects Jackyy from obstacles</div>
+          </div>
+          <button id="btn-buy-mayor" class="wow-btn rounded-lg px-3 py-1.5 text-xs shrink-0">200g</button>
+        </div>
+
+        <div class="flex items-center gap-3 rounded-xl border border-purple-500/55 bg-black/55 p-2.5">
+          <div class="w-14 h-14 rounded-lg border-2 border-purple-400 bg-purple-950/85 shrink-0 overflow-hidden">
+            <svg viewBox="0 0 64 64" class="w-full h-full">
+              <path d="M18 22 L6 14 L14 26 L4 32 L18 34 Z" fill="#52525b"/>
+              <path d="M46 22 L58 14 L50 26 L60 32 L46 34 Z" fill="#52525b"/>
+              <circle cx="32" cy="27" r="12" fill="#9ca3af" stroke="#3f3f46" stroke-width="1.5"/>
+              <circle cx="28" cy="26" r="2.2" fill="#c084fc"/>
+              <circle cx="36" cy="26" r="2.2" fill="#c084fc"/>
+              <path d="M12 62 L20 39 H44 L52 62 Z" fill="#3b0764" stroke="#a855f7" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-wow text-sm font-bold text-purple-300">Gustav Hnusak</div>
+            <div class="text-xs text-amber-100/75 leading-snug">Soulstone, resurrects Jackyy once if he breaks</div>
+          </div>
+          <button id="btn-buy-gustav" class="wow-btn rounded-lg px-3 py-1.5 text-xs shrink-0">100g</button>
+        </div>
+
+        <p class="text-[11px] text-amber-200/65 italic text-center pt-1">Power-ups unlock for your next run and must be repurchased after dying.</p>
+      </div>
+
+      <!-- Tab 2: Bottle Skins -->
+      <div id="panel-skins" class="hidden space-y-2.5 mb-4 text-left">
+        <div class="flex items-center gap-3 rounded-xl border border-amber-500/45 bg-black/55 p-2.5">
+          <div class="w-12 h-12 rounded-lg border-2 border-amber-400 bg-amber-900/70 shrink-0 flex items-center justify-center text-2xl">🥃</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-wow text-sm font-bold text-amber-200">Classic Jackyy</div>
+            <div class="text-[11px] text-amber-100/70">Original amber Old No. 7 whiskey bottle.</div>
+          </div>
+          <button id="btn-skin-classic" class="wow-btn-secondary rounded-lg px-3 py-1.5 text-xs shrink-0">Equip</button>
+        </div>
+
+        <div class="flex items-center gap-3 rounded-xl border border-emerald-500/45 bg-black/55 p-2.5">
+          <div class="w-12 h-12 rounded-lg border-2 border-emerald-400 bg-emerald-900/70 shrink-0 flex items-center justify-center text-2xl">👹</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-wow text-sm font-bold text-emerald-300">Orc Jackyy Bottle</div>
+            <div class="text-[11px] text-amber-100/70">Green orc-tinted bottle with iron pauldrons &amp; tusks.</div>
+          </div>
+          <button id="btn-skin-orc" class="wow-btn rounded-lg px-3 py-1.5 text-xs shrink-0">1 🎭</button>
+        </div>
+
+        <div class="flex items-center gap-3 rounded-xl border border-teal-500/45 bg-black/55 p-2.5">
+          <div class="w-12 h-12 rounded-lg border-2 border-teal-300 bg-slate-800 shrink-0 flex items-center justify-center text-2xl">🧟</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-wow text-sm font-bold text-teal-200">Undead Jackyy Bottle</div>
+            <div class="text-[11px] text-amber-100/70">Pale grey-teal haunted bottle with ghostly label.</div>
+          </div>
+          <button id="btn-skin-undead" class="wow-btn rounded-lg px-3 py-1.5 text-xs shrink-0">1 🎭</button>
+        </div>
+
+        <div class="flex items-center gap-3 rounded-xl border border-sky-400/55 bg-black/55 p-2.5">
+          <div class="w-12 h-12 rounded-lg border-2 border-sky-300 bg-sky-950 shrink-0 flex items-center justify-center text-2xl">🧝</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-wow text-sm font-bold text-sky-300">Blue Elf Jackyy Bottle</div>
+            <div class="text-[11px] text-amber-100/70">Shimmering cyan-blue elven bottle with pointed hat.</div>
+          </div>
+          <button id="btn-skin-elf" class="wow-btn rounded-lg px-3 py-1.5 text-xs shrink-0">1 🎭</button>
+        </div>
+
+        <div class="flex items-center gap-3 rounded-xl border border-red-400/65 bg-black/60 p-2.5">
+          <div class="w-12 h-12 rounded-lg border-2 border-yellow-400 bg-red-950 shrink-0 flex items-center justify-center text-2xl">👑</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-wow text-sm font-bold wow-gold-text">Crazy Emperor Jackyy</div>
+            <div class="text-[11px] text-amber-100/70">Dark-iron &amp; crimson armored bottle with horned helm &amp; glowing eyes.</div>
+          </div>
+          <button id="btn-skin-emperor" class="wow-btn rounded-lg px-3 py-1.5 text-xs shrink-0">10 🎭</button>
+        </div>
+
+        <div class="flex items-center gap-3 rounded-xl border border-emerald-400/75 bg-black/60 p-2.5">
+          <div class="w-12 h-12 rounded-lg border-2 border-emerald-400 bg-emerald-950 shrink-0 flex items-center justify-center text-2xl">🍃</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-wow text-sm font-bold text-emerald-300">Marihuana RGB Jackyy</div>
+            <div class="text-[11px] text-amber-100/70">Rainbow-cycling glowing bottle + wavy hue-shifting world!</div>
+          </div>
+          <button id="btn-skin-zaza" class="wow-btn rounded-lg px-3 py-1.5 text-xs shrink-0">1 🍃</button>
+        </div>
+
+        <div class="flex items-center gap-3 rounded-xl border-2 p-2.5 gold-skin-card">
+          <div class="w-12 h-12 rounded-lg border-2 border-yellow-200 bg-amber-600/80 shrink-0 flex items-center justify-center text-2xl">✨</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-wow text-sm font-bold wow-gold-text">Shiny Golden Jackyy</div>
+            <div class="text-[11px] text-yellow-100/90">Shimmering animated gold body, royal aura &amp; metallic gold paddle!</div>
+          </div>
+          <button id="btn-skin-golden" class="wow-btn rounded-lg px-3 py-1.5 text-xs shrink-0">100,000g</button>
+        </div>
+
+        <p class="text-[11px] text-purple-200/75 italic text-center pt-1">Skins are permanent &amp; appear in both the run and boss fight!</p>
+      </div>
+
+      <div id="shop-footer-default" class="grid grid-cols-2 gap-3">
+        <button id="btn-shop-back" class="wow-btn-secondary rounded-xl py-2.5 text-sm">Back</button>
+        <button id="btn-shop-play" class="wow-btn rounded-xl py-2.5 text-sm">Play Again</button>
+      </div>
+      <div id="shop-footer-victory" class="hidden grid grid-cols-2 gap-3">
+        <button id="btn-shop-continue-run" class="wow-btn rounded-xl py-2.5 text-sm">Continue Run</button>
+        <button id="btn-shop-start-over" class="wow-btn-secondary rounded-xl py-2.5 text-sm">Start Over</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cutscene Overlay -->
+  <div id="cutscene-hud" class="fixed inset-x-0 bottom-6 z-40 hidden flex-col items-center gap-2 pointer-events-none">
+    <div id="cutscene-caption" class="hud-card rounded-lg px-5 py-2 font-wow text-sm sm:text-base text-amber-100 tracking-wider">
+      The throne room is silent...
+    </div>
+    <button id="btn-skip-cutscene" class="wow-btn-secondary rounded-lg px-4 py-1.5 text-xs pointer-events-auto">
+      Skip Cutscene
+    </button>
+  </div>
+
+  <!-- Boss Fight Screen (Breakout Canvas) -->
+  <div id="boss-screen" class="fixed inset-0 z-30 hidden flex-col items-center justify-center bg-[#140709]">
+    <div class="fixed top-2 inset-x-3 sm:inset-x-8 z-40 flex flex-col gap-1.5 max-w-3xl mx-auto pointer-events-none">
+      <div class="hud-card rounded-lg px-3 py-1.5">
+        <div class="flex justify-between items-center gap-2 mb-0.5">
+          <span id="boss-name-label" class="font-wow-title text-xs sm:text-sm wow-gold-text truncate">Emperor Thaurissan</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="boss-hp-text" class="font-wow text-xs font-bold text-red-300">6 / 6</span>
+            <button id="btn-boss-pause" class="wow-btn-secondary rounded px-2 py-0.5 text-[11px] font-bold pointer-events-auto leading-tight">
+              ⏸
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-black/75 rounded-full overflow-hidden border border-amber-500/45">
+          <div id="boss-hp-fill" class="h-full bg-gradient-to-r from-red-700 via-red-500 to-orange-400 transition-all duration-200" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <div class="hud-card rounded-lg px-3 py-1 flex items-center gap-3">
+        <span class="font-wow text-[10px] sm:text-xs font-bold text-amber-200 shrink-0">Jackyy HP</span>
+        <div class="flex-1 h-2 bg-black/75 rounded-full overflow-hidden border border-emerald-500/45">
+          <div id="player-hp-fill" class="h-full bg-gradient-to-r from-emerald-700 via-emerald-500 to-lime-400 transition-all duration-200" style="width: 100%;"></div>
+        </div>
+        <span id="player-hp-text" class="font-wow text-[10px] sm:text-xs font-bold text-emerald-300 shrink-0">15 / 15</span>
+        <span id="boss-queued-pill" class="hidden font-wow text-[9px] uppercase px-2 py-0.5 rounded bg-amber-500/25 border border-amber-400 text-amber-200"></span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-1.5">
+        <div id="boss-badge-gustav-ready" class="hidden rounded-md px-2 py-0.5 flex items-center gap-1 border border-purple-400/90" style="background: rgba(58,18,84,0.9); backdrop-filter: blur(2px);">
+          <span class="text-[10px] leading-none">💀</span>
+          <span class="font-wow text-[9px] font-bold uppercase tracking-wider text-purple-200 leading-none">Gustav</span>
+          <span class="font-wow text-[9px] font-bold uppercase tracking-wider text-purple-300/90 leading-none">Ready</span>
+        </div>
+        <div id="boss-badge-jan" class="hidden rounded-md px-2 py-0.5 flex items-center gap-1 border border-emerald-400/80" style="background: rgba(14,56,28,0.84); backdrop-filter: blur(2px);">
+          <span class="text-[10px] leading-none">🏹</span>
+          <span class="font-wow text-[9px] font-bold uppercase tracking-wider text-emerald-200 leading-none">Jan</span>
+          <span id="boss-badge-jan-time" class="font-wow text-[9px] text-emerald-100 leading-none">6s</span>
+        </div>
+        <div id="boss-badge-mayor" class="hidden rounded-md px-2 py-0.5 flex items-center gap-1 border border-yellow-400/85" style="background: rgba(78,56,12,0.84); backdrop-filter: blur(2px);">
+          <span class="text-[10px] leading-none">🛡️</span>
+          <span class="font-wow text-[9px] font-bold uppercase tracking-wider text-yellow-200 leading-none">Mayor</span>
+          <span id="boss-badge-mayor-time" class="font-wow text-[9px] text-yellow-100 leading-none">6s</span>
+        </div>
+        <div id="boss-badge-gustav" class="hidden rounded-md px-2 py-0.5 flex items-center gap-1 border border-purple-400/85" style="background: rgba(58,18,84,0.84); backdrop-filter: blur(2px);">
+          <span class="text-[10px] leading-none">💀</span>
+          <span class="font-wow text-[9px] font-bold uppercase tracking-wider text-purple-200 leading-none">Gustav</span>
+          <span id="boss-badge-gustav-time" class="font-wow text-[9px] text-purple-100 leading-none">8s</span>
+        </div>
+      </div>
+
+      <!-- Boss Taunt Speech Bubble -->
+      <div id="boss-taunt-bubble" class="hidden mx-auto mt-1 rounded-xl px-3.5 py-1.5 bg-white text-slate-900 border-2 border-amber-500 shadow-xl font-bold text-xs sm:text-sm tracking-wide max-w-md text-center">
+        "Goo goo, you miss!"
+      </div>
+    </div>
+
+    <!-- Animated Skill Cut-in Overlay -->
+    <div id="boss-cutin" class="fixed inset-x-0 top-2 z-50 hidden justify-center px-3 pointer-events-none">
+      <div class="hud-card rounded-xl px-4 py-2 flex items-center gap-3 max-w-xl w-full border-2 border-amber-300">
+        <div id="boss-cutin-svg" class="w-14 h-14 shrink-0 rounded-lg border border-amber-400 bg-black/60 overflow-hidden"></div>
+        <div class="text-left">
+          <div id="boss-cutin-name" class="font-wow-title text-lg wow-gold-text leading-none"></div>
+          <div id="boss-cutin-skill" class="font-wow text-[10px] sm:text-xs uppercase tracking-widest text-amber-100 mt-0.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <canvas id="boss-canvas" class="w-full h-full block"></canvas>
+  </div>
+
+  <!-- Boss Victory Screen -->
+  <div id="victory-screen" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/82 backdrop-blur-sm">
+    <div class="wow-panel rounded-2xl p-6 sm:p-7 w-full max-w-md text-center">
+      <div class="rounded-xl border border-amber-500/45 bg-gradient-to-b from-[#2e0f12] to-[#120608] mb-3 overflow-hidden relative">
+        <canvas id="victory-canvas" class="w-full h-44 sm:h-48 block"></canvas>
+      </div>
+      <h2 class="font-wow-title text-3xl sm:text-4xl wow-gold-text mb-1">Victory!</h2>
+      <p id="victory-boss-name" class="text-sm text-amber-100/85 mb-4">Emperor Thaurissan has fallen!</p>
+
+      <div class="grid grid-cols-2 gap-2.5 mb-5">
+        <div class="hud-card rounded-lg p-2.5">
+          <div id="victory-reward-label" class="font-wow text-[9px] uppercase text-purple-300/80">Costume Coin</div>
+          <div id="victory-reward-val" class="font-wow text-lg font-bold text-purple-200">+1 (<span id="victory-costumes">1</span>)</div>
+        </div>
+        <div class="hud-card rounded-lg p-2.5">
+          <div class="font-wow text-[9px] uppercase text-amber-300/80">Next Boss At</div>
+          <div id="victory-next-score" class="font-wow text-lg font-bold text-amber-100">50,000</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button id="btn-victory-shop" class="wow-btn rounded-xl py-2.5 text-base">Visit Shop</button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-victory-continue" class="wow-btn-secondary rounded-xl py-2 text-sm">Continue Run</button>
+          <button id="btn-victory-quit" class="wow-btn-secondary rounded-xl py-2 text-sm">Quit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Final Boss Credits Screen -->
+  <div id="credits-screen" class="fixed inset-0 z-50 hidden bg-black flex-col items-center justify-center overflow-hidden">
+    <div id="credits-content" class="text-center px-6 py-10 space-y-10 max-w-lg mx-auto">
+      <h1 class="font-wow-title text-4xl sm:text-5xl wow-gold-text mb-6">Jackyy and coke</h1>
+      <div><div class="font-wow text-xs uppercase tracking-[0.25em] text-amber-400/80 mb-1">Director</div><div class="font-wow text-xl text-amber-50">Gemini</div><div class="font-wow text-xl text-amber-200">Theo</div></div>
+      <div><div class="font-wow text-xs uppercase tracking-[0.25em] text-amber-400/80 mb-1">Producer</div><div class="font-wow text-xl text-amber-50">Gemini</div><div class="font-wow text-xl text-amber-200">Theo</div></div>
+      <div><div class="font-wow text-xs uppercase tracking-[0.25em] text-amber-400/80 mb-1">Lead Designer</div><div class="font-wow text-xl text-amber-50">Gemini</div><div class="font-wow text-xl text-amber-200">Theo</div></div>
+      <div><div class="font-wow text-xs uppercase tracking-[0.25em] text-amber-400/80 mb-1">Lead Programmer</div><div class="font-wow text-xl text-amber-50">Gemini</div><div class="font-wow text-xl text-amber-200">Theo</div></div>
+      <div><div class="font-wow text-xs uppercase tracking-[0.25em] text-amber-400/80 mb-1">3D Graphics</div><div class="font-wow text-xl text-amber-50">Gemini</div><div class="font-wow text-xl text-amber-200">Theo</div></div>
+      <div><div class="font-wow text-xs uppercase tracking-[0.25em] text-amber-400/80 mb-1">Boss Fight Architecture</div><div class="font-wow text-xs uppercase tracking-[0.25em] text-amber-400/80 mb-1"></div><div class="font-wow text-xl text-amber-50">Gemini</div><div class="font-wow text-xl text-amber-200">Theo</div></div>
+      <div><div class="font-wow text-xs uppercase tracking-[0.25em] text-amber-400/80 mb-1">Sound &amp; Music</div><div class="font-wow text-xl text-amber-50">Gemini</div><div class="font-wow text-xl text-amber-200">Theo</div></div>
+      <div><div class="font-wow text-xs uppercase tracking-[0.25em] text-amber-400/80 mb-1">Voice Acting</div><div class="font-wow text-xl text-amber-50">Gemini</div><div class="font-wow text-xl text-amber-200">Theo</div></div>
+      <div><div class="font-wow text-xs uppercase tracking-[0.25em] text-amber-400/80 mb-1">Art &amp; Skins</div><div class="font-wow text-xl text-amber-50">Gemini</div><div class="font-wow text-xl text-amber-200">Theo</div></div>
+      <div><div class="font-wow text-xs uppercase tracking-[0.25em] text-amber-400/80 mb-1">Quality Assurance</div><div class="font-wow text-xl text-amber-50">Gemini</div><div class="font-wow text-xl text-amber-200">Theo</div></div>
+      <div><div class="font-wow text-xs uppercase tracking-[0.25em] text-amber-400/80 mb-1">Bottle Physics</div><div class="font-wow text-xl text-amber-50">Gemini</div><div class="font-wow text-xl text-amber-200">Theo</div></div>
+      <div><div class="font-wow text-xs uppercase tracking-[0.25em] text-amber-400/80 mb-1">Special Thanks</div><div class="font-wow text-xl text-amber-50">Gemini</div><div class="font-wow text-xl text-amber-200">Theo</div></div>
+      <div class="pt-6"><div class="font-wow-title text-2xl wow-gold-text">Thank You For Playing!</div></div>
+    </div>
+    <button id="btn-credits-skip" class="fixed bottom-6 right-6 z-50 wow-btn-secondary rounded-lg px-4 py-2 text-xs">
+      Continue
+    </button>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar) {
+      window.Capacitor.Plugins.StatusBar.hide().catch(function () {});
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    }
+
+    // ============================================================
+    // 1. SAFE STORAGE HELPERS
+    // ============================================================
+    function safeGet(k, def) {
+      try { const v = localStorage.getItem(k); return v !== null ? v : def; } catch (e) { return def; }
+    }
+    function safeSet(k, v) {
+      try { localStorage.setItem(k, String(v)); } catch (e) {}
+    }
+
+    let bestScore = parseInt(safeGet('jc_best_score', '0'), 10) || 0;
+    let bankedGold = parseInt(safeGet('jc_banked_gold', '0'), 10) || 0;
+    let costumeCoins = parseInt(safeGet('jc_costume_coins', '0'), 10) || 0;
+    let zazaCoins = parseInt(safeGet('jc_zaza_coins', '0'), 10) || 0;
+    let equippedSkin = safeGet('jc_equipped_skin', 'classic');
+    let ownedSkins = { classic: true, orc: false, undead: false, elf: false, emperor: false, zaza: false, golden: false };
+    try {
+      const parsed = JSON.parse(safeGet('jc_owned_skins', 'null'));
+      if (parsed && typeof parsed === 'object') {
+        ownedSkins = Object.assign({ classic: true, orc: false, undead: false, elf: false, emperor: false, zaza: false, golden: false }, parsed);
+      }
+    } catch (e) {}
+    if (!ownedSkins[equippedSkin]) equippedSkin = 'classic';
+
+    let shopOwned = { jan: false, mayor: false, gustav: false };
+    try {
+      const savedShop = JSON.parse(safeGet('jc_shop_owned', 'null'));
+      if (savedShop && typeof savedShop === 'object') {
+        shopOwned = { jan: !!savedShop.jan, mayor: !!savedShop.mayor, gustav: !!savedShop.gustav };
+      }
+    } catch (e) {}
+    function saveShopOwned() { safeSet('jc_shop_owned', JSON.stringify(shopOwned)); }
+
+    // ============================================================
+    // 2. BUILT-IN INLINE SVG POP-UP ART
+    // ============================================================
+    const BUILTIN_POPUP_SVG =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="none">' +
+        '<defs>' +
+          '<linearGradient id="bgWall" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#e5e5e0"/>' +
+            '<stop offset="100%" stop-color="#d4d2c9"/>' +
+          '</linearGradient>' +
+          '<linearGradient id="woodFloor" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#a6753d"/>' +
+            '<stop offset="100%" stop-color="#7c5223"/>' +
+          '</linearGradient>' +
+        '</defs>' +
+        // Wall & wood wainscoting
+        '<rect width="800" height="600" fill="url(#bgWall)"/>' +
+        '<rect x="0" y="348" width="800" height="252" fill="url(#woodFloor)"/>' +
+        '<rect x="0" y="338" width="800" height="14" fill="#906230"/>' +
+        '<rect x="0" y="352" width="800" height="5" fill="#68431b"/>' +
+        '<g stroke="#5e3b17" stroke-width="2" opacity="0.55">' +
+          '<line x1="40" y1="354" x2="40" y2="600"/><line x1="80" y1="354" x2="80" y2="600"/>' +
+          '<line x1="120" y1="354" x2="120" y2="600"/><line x1="160" y1="354" x2="160" y2="600"/>' +
+          '<line x1="200" y1="354" x2="200" y2="600"/><line x1="240" y1="354" x2="240" y2="600"/>' +
+          '<line x1="280" y1="354" x2="280" y2="600"/><line x1="320" y1="354" x2="320" y2="600"/>' +
+          '<line x1="360" y1="354" x2="360" y2="600"/><line x1="400" y1="354" x2="400" y2="600"/>' +
+          '<line x1="440" y1="354" x2="440" y2="600"/><line x1="480" y1="354" x2="480" y2="600"/>' +
+          '<line x1="520" y1="354" x2="520" y2="600"/><line x1="560" y1="354" x2="560" y2="600"/>' +
+          '<line x1="600" y1="354" x2="600" y2="600"/><line x1="640" y1="354" x2="640" y2="600"/>' +
+          '<line x1="680" y1="354" x2="680" y2="600"/><line x1="720" y1="354" x2="720" y2="600"/>' +
+          '<line x1="760" y1="354" x2="760" y2="600"/>' +
+        '</g>' +
+        // American flag on right
+        '<g transform="translate(650,0)">' +
+          '<rect x="0" y="0" width="150" height="390" fill="#b91c1c"/>' +
+          '<rect x="20" y="0" width="22" height="390" fill="#f8fafc"/>' +
+          '<rect x="64" y="0" width="22" height="390" fill="#f8fafc"/>' +
+          '<rect x="108" y="0" width="22" height="390" fill="#f8fafc"/>' +
+          '<polygon points="0,0 78,0 45,155 0,130" fill="#1e3a8a"/>' +
+          '<g fill="#ffffff">' +
+            '<circle cx="14" cy="20" r="3"/><circle cx="32" cy="18" r="3"/><circle cx="52" cy="22" r="3"/>' +
+            '<circle cx="18" cy="46" r="3"/><circle cx="38" cy="44" r="3"/><circle cx="58" cy="48" r="3"/>' +
+            '<circle cx="12" cy="74" r="3"/><circle cx="30" cy="72" r="3"/><circle cx="48" cy="76" r="3"/>' +
+            '<circle cx="16" cy="102" r="3"/><circle cx="34" cy="100" r="3"/>' +
+          '</g>' +
+        '</g>' +
+        // Shorter Police Officer (left)
+        '<g>' +
+          // Pants
+          '<path d="M98,505 L238,505 L242,600 L102,600 Z" fill="#111827"/>' +
+          // Duty belt & gear
+          '<rect x="82" y="480" width="166" height="28" rx="4" fill="#09090b"/>' +
+          // Holster & gun (left hip)
+          '<polygon points="56,466 86,472 96,540 72,544" fill="#18181b"/>' +
+          '<polygon points="44,458 68,468 62,482 38,472" fill="#27272a"/>' +
+          // Yellow taser (right hip)
+          '<polygon points="222,456 248,452 246,496 226,496" fill="#eab308"/>' +
+          '<rect x="228" y="476" width="12" height="22" fill="#18181b"/>' +
+          // Torso / Navy uniform shirt
+          '<path d="M108,296 C82,306 60,334 52,374 L48,480 L238,480 L254,394 L208,342 L182,292 Z" fill="#141821"/>' +
+          // Shirt folds & collar
+          '<path d="M138,296 L158,348 L178,294" fill="#1f2937"/>' +
+          '<polygon points="150,312 162,312 168,382 148,382" fill="#0f172a"/>' +
+          // Shoulder radio mic
+          '<rect x="180" y="268" width="22" height="42" rx="4" fill="#09090b"/>' +
+          // Left sleeve reaching forward with hand
+          '<path d="M78,344 L178,376 L248,384 L244,424 L168,426 L68,408 Z" fill="#161b26"/>' +
+          // Shoulder patch
+          '<ellipse cx="86" cy="360" rx="22" ry="26" fill="#1e293b" stroke="#e2e8f0" stroke-width="2.5"/>' +
+          '<text x="86" y="352" text-anchor="middle" fill="#f8fafc" font-size="8" font-weight="bold" font-family="sans-serif">POLICE</text>' +
+          '<circle cx="86" cy="366" r="6" fill="#f5c34b"/>' +
+          // Left hand holding plaque
+          '<ellipse cx="262" cy="396" rx="20" ry="13" fill="#e6b89c"/>' +
+          // Head
+          '<ellipse cx="132" cy="246" rx="34" ry="42" fill="#e6b89c"/>' +
+          // Hair
+          '<path d="M98,242 C96,204 156,196 168,224 C150,214 114,218 102,248 Z" fill="#3b2618"/>' +
+          // Ears
+          '<ellipse cx="97" cy="252" rx="6" ry="10" fill="#d9a587"/>' +
+          // Eyes, brows, nose
+          '<circle cx="122" cy="244" r="3" fill="#1c1917"/><circle cx="146" cy="242" r="3" fill="#1c1917"/>' +
+          '<path d="M114,236 Q122,232 130,236 M138,234 Q146,230 154,234" stroke="#3b2618" stroke-width="2" fill="none"/>' +
+          '<path d="M135,246 L133,262 L140,262" stroke="#c08b6e" stroke-width="2" fill="none"/>' +
+          // Mustache & goatee
+          '<path d="M122,272 Q137,264 152,272 Q138,274 122,272 Z" fill="#3b2618"/>' +
+          '<path d="M130,280 Q138,284 146,280" stroke="#3b2618" stroke-width="2" fill="none"/>' +
+        '</g>' +
+        // Taller Deputy Sheriff (right)
+        '<g>' +
+          // Grey trousers with black stripe
+          '<path d="M402,374 L568,374 L590,600 L424,600 Z" fill="#4b5563"/>' +
+          '<path d="M518,374 L538,600" stroke="#111827" stroke-width="18"/>' +
+          // Utility belt
+          '<rect x="400" y="352" width="174" height="28" rx="4" fill="#09090b"/>' +
+          // Yellow taser on hip
+          '<polygon points="514,328 562,326 552,378 524,376" fill="#facc15"/>' +
+          '<rect x="522" y="354" width="14" height="24" fill="#18181b"/>' +
+          // Black uniform shirt
+          '<path d="M430,142 C495,124 552,150 584,218 L602,340 L402,356 L396,214 Z" fill="#141821"/>' +
+          // Grey tie
+          '<polygon points="452,162 470,162 464,344 434,344" fill="#6b7280"/>' +
+          // Deputy Sheriff star badge
+          '<polygon points="476,222 482,238 498,238 486,248 490,264 476,254 462,264 466,248 454,238 470,238" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>' +
+          // Shoulder patch
+          '<ellipse cx="556" cy="212" rx="22" ry="26" fill="#1e293b" stroke="#f5c34b" stroke-width="2.5"/>' +
+          '<text x="556" y="200" text-anchor="middle" fill="#fef08a" font-size="6.5" font-weight="bold" font-family="sans-serif">DEPUTY</text>' +
+          '<circle cx="556" cy="214" r="7" fill="#f5c34b"/>' +
+          // Right arm reaching to plaque
+          '<path d="M412,200 L358,284 L388,376 L452,388 L466,348 L412,334 Z" fill="#141821"/>' +
+          // Hands holding plaque & medal box
+          '<ellipse cx="386" cy="396" rx="26" ry="16" fill="#e6b89c"/>' +
+          '<ellipse cx="318" cy="316" rx="18" ry="14" fill="#e6b89c"/>' +
+          // Head
+          '<ellipse cx="472" cy="96" rx="38" ry="48" fill="#e0a988"/>' +
+          // Short cropped brown hair
+          '<path d="M434,92 C432,46 508,42 510,92 C502,66 442,66 434,92 Z" fill="#4a3121"/>' +
+          // Eyes, brows, nose, mouth
+          '<circle cx="458" cy="90" r="3.2" fill="#1c1917"/><circle cx="486" cy="88" r="3.2" fill="#1c1917"/>' +
+          '<path d="M448,80 Q458,76 468,80 M476,78 Q486,74 496,78" stroke="#4a3121" stroke-width="2.4" fill="none"/>' +
+          '<path d="M472,92 L470,112 L479,112" stroke="#bc8262" stroke-width="2" fill="none"/>' +
+          '<path d="M460,126 Q472,130 484,125" stroke="#a66f53" stroke-width="2" fill="none"/>' +
+        '</g>' +
+        // Medal display box
+        '<g transform="translate(306,296) rotate(-14)">' +
+          '<rect x="0" y="0" width="46" height="62" rx="3" fill="#111827" stroke="#374151" stroke-width="3"/>' +
+          '<rect x="6" y="6" width="34" height="50" fill="#e5e7eb"/>' +
+          '<polygon points="10,6 23,36 36,6 30,6 23,24 16,6" fill="#dc2626"/>' +
+          '<circle cx="23" cy="40" r="8" fill="#f5c34b" stroke="#92400e" stroke-width="1"/>' +
+        '</g>' +
+        // Award Plaque ("DEPUTY C. CARROLL")
+        '<g transform="translate(308,378) rotate(-20)">' +
+          '<rect x="-66" y="-42" width="132" height="84" rx="4" fill="#6b3e1e" stroke="#3b200e" stroke-width="3"/>' +
+          '<rect x="-56" y="-32" width="112" height="64" rx="2" fill="#09090b" stroke="#f5c34b" stroke-width="2"/>' +
+          '<text x="0" y="-12" text-anchor="middle" fill="#f5c34b" font-family="Georgia,serif" font-size="7" font-weight="bold">AWARD OF MERIT</text>' +
+          '<text x="0" y="4" text-anchor="middle" fill="#ffffff" font-family="Georgia,serif" font-size="9" font-weight="bold">DEPUTY C. CARROLL</text>' +
+          '<line x1="-38" y1="14" x2="38" y2="14" stroke="#f5c34b" stroke-width="1.2"/>' +
+        '</g>' +
+      '</svg>';
+    let customPopupSrc = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(BUILTIN_POPUP_SVG);
+
+    // ============================================================
+    // 3. WEB AUDIO SYNTHESIZER
+    // ============================================================
+    const AudioFX = {
+      ctx: null, muted: false,
+      bossMusicTimer: null, bossMusicStep: 0,
+      runMusicTimer: null, runMusicStep: 0,
+      menuMusicTimer: null, menuMusicStep: 0,
+      sadMusicTimer: null, sadMusicStep: 0,
+      victoryMusicTimer: null, victoryMusicStep: 0,
+      creditsMusicTimer: null, creditsMusicStep: 0,
+      feverMode: false,
+      angryMode: false,
+      ensure() {
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (e) {}
+      },
+      tone(freq, dur, type, vol, slide) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = type || 'sine';
+          o.frequency.setValueAtTime(freq, now);
+          if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), now + dur);
+          g.gain.setValueAtTime(vol || 0.08, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(now); o.stop(now + dur + 0.02);
+        } catch (e) {}
+      },
+      stopAllMusic() {
+        ['menuMusicTimer', 'runMusicTimer', 'bossMusicTimer', 'sadMusicTimer', 'victoryMusicTimer', 'creditsMusicTimer'].forEach(function (k) {
+          if (AudioFX[k]) { clearInterval(AudioFX[k]); AudioFX[k] = null; }
+        });
+        this.feverMode = false;
+        this.angryMode = false;
+      },
+      startCreditsMusic() {
+        this.stopAllMusic(); this.ensure();
+        const chords = [[130.81, 196.00, 261.63, 329.63],[146.83, 220.00, 293.66, 349.23],[164.81, 246.94, 329.63, 392.00],[174.61, 261.63, 349.23, 440.00]];
+        const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 783.99];
+        this.creditsMusicStep = 0;
+        const tick = function () {
+          if (AudioFX.muted || !AudioFX.ctx) return;
+          const s = AudioFX.creditsMusicStep++;
+          const chord = chords[Math.floor(s / 2) % chords.length];
+          if (s % 2 === 0) chord.forEach(function (f) { AudioFX.tone(f, 0.95, 'sawtooth', 0.018, 1.0); AudioFX.tone(f, 0.95, 'triangle', 0.03, 1.0); });
+          AudioFX.tone(melody[s % melody.length], 0.48, 'triangle', 0.055, 1.0);
+          if (s % 2 === 0) AudioFX.tone(82.41, 0.35, 'sine', 0.09, 0.4);
+        };
+        tick(); this.creditsMusicTimer = setInterval(tick, 440);
+      },
+      startBossMusic(isFever, isAngry, isFinalBoss) {
+        this.stopAllMusic(); this.ensure();
+        this.feverMode = !!isFever;
+        this.angryMode = !!isAngry;
+        const bassDark = [73.42, 73.42, 87.31, 73.42, 98.00, 92.50, 87.31, 65.41];
+        const bassAngry = [73.42, 110.0, 69.30, 103.83, 65.41, 98.00, 73.42, 130.81];
+        const leadFever = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 880, 1046.5];
+        const organChords = [[73.42,146.83,220,293.66,349.23],[65.41,130.81,196,261.63,329.63],[58.27,116.54,174.61,233.08,293.66],[55,110,164.81,220,277.18]];
+        const metalRiff = [82.41, 82.41, 98.00, 82.41, 110.00, 82.41, 103.83, 98.00];
+        this.bossMusicStep = 0;
+        const tick = function () {
+          if (AudioFX.muted || !AudioFX.ctx) return;
+          const s = AudioFX.bossMusicStep++;
+          if (AudioFX.feverMode) {
+            AudioFX.tone(leadFever[s % leadFever.length], 0.11, 'square', 0.05, 1.04);
+            if (s % 2 === 0) AudioFX.tone(130, 0.06, 'triangle', 0.08, 0.4);
+          } else if (isFinalBoss) {
+            if (AudioFX.angryMode) {
+              const rf = metalRiff[s % metalRiff.length];
+              AudioFX.tone(rf, 0.11, 'sawtooth', 0.075, 0.96);
+              AudioFX.tone(rf * 1.5, 0.10, 'square', 0.04, 0.98);
+              if (s % 2 === 0) AudioFX.tone(72, 0.07, 'sine', 0.13, 0.3);
+            } else {
+              const chord = organChords[Math.floor(s / 4) % organChords.length];
+              if (s % 4 === 0) chord.forEach(function (f, ci) { AudioFX.tone(f, 1.05, ci % 2 === 0 ? 'sawtooth' : 'triangle', ci === 0 ? 0.05 : 0.024, 1.0); });
+              AudioFX.tone(chord[2 + (s % 3)] * 2, 0.24, 'triangle', 0.032, 1.0);
+            }
+          } else if (AudioFX.angryMode) {
+            AudioFX.tone(bassAngry[s % bassAngry.length], 0.13, 'sawtooth', 0.068, 0.92);
+            if (s % 2 === 0) AudioFX.tone(95, 0.08, 'triangle', 0.11, 0.3);
+          } else {
+            AudioFX.tone(bassDark[s % bassDark.length], 0.18, 'sawtooth', 0.045, 0.96);
+            if (s % 2 === 0) AudioFX.tone(110, 0.07, 'triangle', 0.07, 0.38);
+          }
+        };
+        const tempo = this.feverMode ? 125 : (isFinalBoss ? (this.angryMode ? 115 : 260) : (this.angryMode ? 135 : 220));
+        tick(); this.bossMusicTimer = setInterval(tick, tempo);
+      },
+      playBossChirp(isPain, isDeath) {
+        if (this.muted || !this.ctx) return;
+        if (isDeath) {
+          [420, 340, 260, 190, 130].forEach(function (f, i) { setTimeout(function () { AudioFX.tone(f, 0.14, 'square', 0.08, 0.72); }, i * 85); });
+          return;
+        }
+        const notes = isPain ? [520, 390, 300] : [640, 760, 580, 820];
+        notes.forEach(function (f, i) {
+          setTimeout(function () { AudioFX.tone(f + (Math.random() - 0.5) * 60, 0.06, 'square', 0.065, isPain ? 0.85 : 1.08); }, i * 55);
+        });
+      },
+      playWhistle() {
+        this.tone(1600, 0.14, 'sine', 0.075, 1.45);
+        setTimeout(function () { AudioFX.tone(2200, 0.16, 'sine', 0.07, 0.82); }, 110);
+      },
+      playJaguar() {
+        this.tone(190, 0.18, 'sawtooth', 0.13, 0.55);
+        setTimeout(function () { AudioFX.tone(260, 0.24, 'sawtooth', 0.15, 0.42); }, 70);
+      },
+      playCoin() {
+        this.tone(1046.5, 0.075, 'sine', 0.052, 1.0);
+        setTimeout(function () { AudioFX.tone(1396.9, 0.11, 'triangle', 0.047, 1.0); }, 42);
+        setTimeout(function () { AudioFX.tone(2093.0, 0.18, 'sine', 0.036, 1.02); }, 82);
+      },
+      playWoosh() { this.tone(320, 0.09, 'triangle', 0.088, 1.8); },
+      playShieldBeep() { this.tone(880, 0.08, 'sine', 0.065, 1.0); },
+      playCountdownBeep(go) { this.tone(go ? 880 : 520, go ? 0.28 : 0.12, 'triangle', go ? 0.09 : 0.065, 1.0); },
+      playJump() { this.tone(240, 0.14, 'triangle', 0.09, 1.9); },
+      playDuck() { this.tone(180, 0.1, 'triangle', 0.07, 0.65); },
+      playArrow() { this.tone(920, 0.08, 'triangle', 0.04, 0.45); },
+      playArrowHit() { this.tone(740, 0.075, 'triangle', 0.055, 0.42); this.tone(1180, 0.055, 'sine', 0.032, 0.55); },
+      playBombermanBoom() {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const sub = this.ctx.createOscillator(), sg = this.ctx.createGain();
+          sub.type = 'triangle'; sub.frequency.setValueAtTime(160, now); sub.frequency.exponentialRampToValueAtTime(32, now + 0.36);
+          sg.gain.setValueAtTime(0.32, now); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          sub.connect(sg); sg.connect(this.ctx.destination); sub.start(now); sub.stop(now + 0.4);
+        } catch (e) {}
+      },
+      playHeavenlyAaa() {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const master = this.ctx.createGain();
+          master.gain.setValueAtTime(0.0001, now); master.gain.linearRampToValueAtTime(0.11, now + 0.28); master.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+          const formant = this.ctx.createBiquadFilter(); formant.type = 'bandpass'; formant.frequency.setValueAtTime(760, now); formant.Q.setValueAtTime(1.8, now);
+          formant.connect(master); master.connect(this.ctx.destination);
+          [261.63, 329.63, 392.00, 523.25].forEach(function (f) {
+            [-5, 5].forEach(function (det) {
+              const osc = AudioFX.ctx.createOscillator(); osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(f, now); osc.detune.setValueAtTime(det, now);
+              osc.connect(formant); osc.start(now); osc.stop(now + 1.4);
+            });
+          });
+        } catch (e) {}
+      },
+      playZugZug() {
+        [0, 0.19].forEach(function (off, idx) {
+          setTimeout(function () { AudioFX.tone(idx === 0 ? 196 : 164.81, 0.14, 'square', 0.07, 0.68); }, off * 1000);
+        });
+      },
+      startMenuMusic() {
+        this.stopAllMusic(); this.ensure();
+        const harp = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23];
+        this.menuMusicStep = 0;
+        const tick = function () {
+          if (AudioFX.muted || !AudioFX.ctx) return;
+          const s = AudioFX.menuMusicStep++;
+          AudioFX.tone(harp[s % harp.length], 1.15, 'sine', 0.032, 0.99);
+          if (s % 4 === 0) AudioFX.tone(s % 8 === 0 ? 130.81 : 146.83, 2.2, 'triangle', 0.025, 0.99);
+        };
+        tick(); this.menuMusicTimer = setInterval(tick, 620);
+      },
+      startRunMusic() {
+        this.stopAllMusic(); this.ensure();
+        const bass = [110.00, 110.00, 130.81, 110.00, 146.83, 130.81, 98.00, 123.47];
+        const lead = [440.00, 523.25, 659.25, 587.33, 523.25, 659.25, 783.99, 659.25];
+        this.runMusicStep = 0;
+        const tick = function () {
+          if (AudioFX.muted || !AudioFX.ctx) return;
+          const s = AudioFX.runMusicStep++;
+          AudioFX.tone(bass[s % bass.length], 0.14, 'sawtooth', 0.032, 0.96);
+          AudioFX.tone(lead[s % lead.length], 0.12, 'triangle', 0.036, 1.0);
+          if (s % 2 === 0) AudioFX.tone(95, 0.07, 'sine', 0.095, 0.35);
+        };
+        tick(); this.runMusicTimer = setInterval(tick, 175);
+      },
+      startSadMusic() {
+        this.stopAllMusic(); this.ensure();
+        const seq = [293.66, 261.63, 233.08, 220.00, 196.00, 174.61, 164.81, 146.83];
+        this.sadMusicStep = 0;
+        const tick = function () {
+          if (AudioFX.muted || !AudioFX.ctx) return;
+          const s = AudioFX.sadMusicStep++, n = seq[s % seq.length];
+          AudioFX.tone(n, 1.35, 'triangle', 0.055, 0.985);
+          if (s % 4 === 0) AudioFX.tone(n * 0.5, 2.4, 'sine', 0.05, 0.98);
+        };
+        tick(); this.sadMusicTimer = setInterval(tick, 780);
+      },
+      startVictoryMusic() {
+        this.stopAllMusic(); this.ensure();
+        const fanfare = [392.00, 523.25, 659.25, 783.99, 659.25, 783.99, 1046.50, 783.99];
+        this.victoryMusicStep = 0;
+        const tick = function () {
+          if (AudioFX.muted || !AudioFX.ctx) return;
+          const s = AudioFX.victoryMusicStep++, n = fanfare[s % fanfare.length];
+          AudioFX.tone(n, 0.36, 'sawtooth', 0.032, 1.0);
+          AudioFX.tone(n, 0.38, 'triangle', 0.055, 1.0);
+        };
+        tick(); this.victoryMusicTimer = setInterval(tick, 340);
+      },
+      playRogueFanfare() {
+        [261.63, 329.63, 392, 523.25, 659.25, 783.99].forEach(function (f, i) {
+          setTimeout(function () { AudioFX.tone(f, 0.32, i % 2 ? 'sawtooth' : 'triangle', 0.055); }, i * 85);
+        });
+      },
+      playDisconnect() { this.tone(420, 0.18, 'sine', 0.09, 0.7); setTimeout(function () { AudioFX.tone(280, 0.22, 'sine', 0.08, 0.65); }, 110); },
+      playShieldHit() { this.tone(620, 0.2, 'triangle', 0.11, 0.55); },
+      playShatter() {
+        for (let i = 0; i < 6; i++) setTimeout(function () { AudioFX.tone(900 + Math.random() * 1400, 0.09, 'square', 0.04, 0.5); }, i * 28);
+        this.tone(150, 0.28, 'sawtooth', 0.1, 0.45);
+      },
+      playWarlock() { [110, 146.83, 164.81, 220].forEach(function (f, i) { setTimeout(function () { AudioFX.tone(f, 0.65, 'sawtooth', 0.05, 1.15); }, i * 160); }); },
+      playMenacing() { [73.42, 69.3, 65.41].forEach(function (f, i) { setTimeout(function () { AudioFX.tone(f, 0.9, 'sawtooth', 0.075, 0.92); }, i * 320); }); },
+      playBrickHit() { this.tone(520, 0.07, 'square', 0.05, 0.8); },
+      playBrickLay() { this.tone(210 + Math.random() * 80, 0.045, 'triangle', 0.035, 0.65); },
+      playBossHit() { this.tone(180, 0.22, 'sawtooth', 0.12, 0.45); },
+      playHurt() { this.tone(160, 0.25, 'sawtooth', 0.12, 0.35); }
+    };
+
+    // ============================================================
+    // 4. DOM REFERENCES
+    // ============================================================
+    const canvas = document.getElementById('game-canvas');
+    const bossCanvas = document.getElementById('boss-canvas');
+    const bossCtx = bossCanvas.getContext('2d');
+    const dangerOverlay = document.getElementById('danger-overlay');
+    const cutsceneFade = document.getElementById('cutscene-fade');
+    const popupOverlay = document.getElementById('popup-overlay');
+    const popupImg = document.getElementById('popup-img');
+    const countdownOverlay = document.getElementById('countdown-overlay');
+    const countdownNumber = document.getElementById('countdown-number');
+    const hud = document.getElementById('hud');
+    const hudScore = document.getElementById('hud-score');
+    const hudCoins = document.getElementById('hud-coins');
+    const badgeGustav = document.getElementById('badge-gustav');
+    const badgeRogue = document.getElementById('badge-rogue');
+    const badgeRogueTime = document.getElementById('badge-rogue-time');
+    const badgeJan = document.getElementById('badge-jan');
+    const badgeJanTime = document.getElementById('badge-jan-time');
+    const badgeMayor = document.getElementById('badge-mayor');
+    const badgeMayorInfo = document.getElementById('badge-mayor-info');
+    const rogueBanner = document.getElementById('rogue-banner');
+    const rogueBannerText = document.getElementById('rogue-banner-text');
+    const mayorBanner = document.getElementById('mayor-banner');
+    const mayorBannerText = document.getElementById('mayor-banner-text');
+    const btnPause = document.getElementById('btn-pause');
+    const btnRestartWave = document.getElementById('btn-restart-wave');
+    const pauseScreen = document.getElementById('pause-screen');
+    const startScreen = document.getElementById('start-screen');
+    const goScreen = document.getElementById('gameover-screen');
+    const shopScreen = document.getElementById('shop-screen');
+    const victoryScreen = document.getElementById('victory-screen');
+    const creditsScreen = document.getElementById('credits-screen');
+    const creditsContent = document.getElementById('credits-content');
+    const bossScreen = document.getElementById('boss-screen');
+    const bossTauntBubble = document.getElementById('boss-taunt-bubble');
+    const cutsceneHud = document.getElementById('cutscene-hud');
+    const cutsceneCaption = document.getElementById('cutscene-caption');
+    const bossCutin = document.getElementById('boss-cutin');
+    const bossCutinSvg = document.getElementById('boss-cutin-svg');
+    const bossCutinName = document.getElementById('boss-cutin-name');
+    const bossCutinSkill = document.getElementById('boss-cutin-skill');
+    const shopFooterDefault = document.getElementById('shop-footer-default');
+    const shopFooterVictory = document.getElementById('shop-footer-victory');
+    popupImg.src = customPopupSrc;
+
+    // ============================================================
+    // 5. THREE.JS SCENE SETUP
+    // ============================================================
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.shadowMap.enabled = false;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x3a0f12);
+    scene.fog = new THREE.FogExp2(0x471216, 0.0115);
+
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(0, 6.2, 11.2);
+    camera.lookAt(0, 1.6, -10);
+
+    function resizeCanvas() {
+      const w = window.innerWidth, h = window.innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bossCanvas.width = Math.floor(w * dpr);
+      bossCanvas.height = Math.floor(h * dpr);
+      bossCanvas.style.width = w + 'px';
+      bossCanvas.style.height = h + 'px';
+      bossCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    scene.add(new THREE.AmbientLight(0xfff0df, 0.72));
+    scene.add(new THREE.HemisphereLight(0xffb894, 0x3b1216, 1.28));
+    const dirLight = new THREE.DirectionalLight(0xffe0bf, 1.48); dirLight.position.set(8, 20, 12); scene.add(dirLight);
+    const rimLight = new THREE.DirectionalLight(0xf87171, 0.75); rimLight.position.set(-10, 10, -18); scene.add(rimLight);
+    const torchLightL = new THREE.PointLight(0xffb74d, 1.5, 36); torchLightL.position.set(-6.5, 4.8, -14); scene.add(torchLightL);
+    const torchLightR = new THREE.PointLight(0xffb74d, 1.5, 36); torchLightR.position.set(6.5, 4.8, -24); scene.add(torchLightR);
+
+    const runnerWorldGroup = new THREE.Group(); scene.add(runnerWorldGroup);
+    const cutsceneGroup = new THREE.Group(); cutsceneGroup.visible = false; scene.add(cutsceneGroup);
+
+    function createRoadTexture() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#241816'; ctx.fillRect(0, 0, 512, 512);
+      const rows = 12, cols = 6, bh = 512 / rows, bw = 512 / cols;
+      for (let r = 0; r < rows; r++) {
+        const offset = (r % 2) * (bw / 2);
+        for (let col = -1; col <= cols; col++) {
+          const x = col * bw + offset, y = r * bh, shade = 70 + Math.floor(Math.random() * 28);
+          const g = ctx.createLinearGradient(x, y, x, y + bh);
+          g.addColorStop(0, 'rgb(' + (shade + 18) + ',' + (shade + 8) + ',' + shade + ')');
+          g.addColorStop(1, 'rgb(' + (shade - 4) + ',' + (shade - 10) + ',' + (shade - 12) + ')');
+          ctx.fillStyle = g; ctx.fillRect(x + 3, y + 3, bw - 6, bh - 6);
+          ctx.fillStyle = 'rgba(255, 224, 186, 0.12)'; ctx.fillRect(x + 3, y + 3, bw - 6, 4);
+        }
+      }
+      ctx.strokeStyle = 'rgba(18, 10, 8, 0.7)'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(170, 0); ctx.lineTo(170, 512); ctx.moveTo(342, 0); ctx.lineTo(342, 512); ctx.stroke();
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 14); tex.anisotropy = 4;
+      return tex;
+    }
+
+    const roadTex = createRoadTexture();
+    const ROAD_UV_PER_UNIT = 14 / 220;
+    const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(11.8, 220), new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.76, metalness: 0.12 }));
+    roadMesh.rotation.x = -Math.PI / 2; roadMesh.position.set(0, 0, -90); runnerWorldGroup.add(roadMesh);
+
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0x574844, roughness: 0.88 });
+    [-6.1, 6.1].forEach(function (cx) {
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.55, 220), curbMat);
+      curb.position.set(cx, 0.27, -90); runnerWorldGroup.add(curb);
+    });
+
+    const castles = [];
+    const castleWallMat = new THREE.MeshStandardMaterial({ color: 0x453835, roughness: 0.88 });
+    const slateRoofMat = new THREE.MeshStandardMaterial({ color: 0x26141a, roughness: 0.78 });
+    const bannerMat = new THREE.MeshBasicMaterial({ color: 0x991b1b, side: THREE.DoubleSide });
+    const winMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0xffb300 });
+    const torchWoodMat = new THREE.MeshStandardMaterial({ color: 0x462612, roughness: 0.9 });
+
+    function makeCastle(side, z) {
+      const g = new THREE.Group();
+      const h = 13 + Math.random() * 4;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(6.2, h, 10.5), castleWallMat); body.position.y = h / 2; g.add(body);
+      for (let bz = -4; bz <= 4; bz += 2.6) {
+        const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.3, 1.15), castleWallMat);
+        merlon.position.set(side * -2.65, h + 0.6, bz); g.add(merlon);
+      }
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.75, 21, 8), castleWallMat); tower.position.set(side * -1.4, 10.5, 0); g.add(tower);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(2.95, 5.8, 8), slateRoofMat); roof.position.set(side * -1.4, 23.8, 0); g.add(roof);
+      [-2.4, 2.4].forEach(function (wz) {
+        const w = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 1.55), winMat);
+        w.position.set(side * -3.12, 7.6, wz); w.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2; g.add(w);
+      });
+      const b = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 3.8), bannerMat);
+      b.position.set(side * -3.16, 11.4, 0); b.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2; g.add(b);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 2.6, 6), torchWoodMat); post.position.set(side * -3.55, 1.3, 4.6); g.add(post);
+      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.65, 6), flameMat); flame.position.set(side * -3.55, 2.85, 4.6); g.add(flame);
+      g.position.set(side * 9.6, 0, z); runnerWorldGroup.add(g); castles.push(g);
+    }
+    for (let z = 0; z >= -160; z -= 22) { makeCastle(-1, z); makeCastle(1, z); }
+
+    const castleGateGroup = new THREE.Group(); castleGateGroup.visible = false; castleGateGroup.position.set(0, 0, -90); runnerWorldGroup.add(castleGateGroup);
+    const gLeft = new THREE.Mesh(new THREE.BoxGeometry(7.5, 16, 4.5), castleWallMat); gLeft.position.set(-6.2, 8, 0); castleGateGroup.add(gLeft);
+    const gRight = new THREE.Mesh(new THREE.BoxGeometry(7.5, 16, 4.5), castleWallMat); gRight.position.set(6.2, 8, 0); castleGateGroup.add(gRight);
+    const gTop = new THREE.Mesh(new THREE.BoxGeometry(20, 6.5, 4.8), castleWallMat); gTop.position.set(0, 14.5, 0); castleGateGroup.add(gTop);
+    const gDoorVoid = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 11.2), new THREE.MeshBasicMaterial({ color: 0x050202 })); gDoorVoid.position.set(0, 5.6, 2.26); castleGateGroup.add(gDoorVoid);
+    [-1, 1].forEach(function (s) {
+      const tw = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 3.2, 22, 8), castleWallMat); tw.position.set(s * 7.6, 11, 0.8); castleGateGroup.add(tw);
+      const rf = new THREE.Mesh(new THREE.ConeGeometry(3.4, 6.5, 8), slateRoofMat); rf.position.set(s * 7.6, 25, 0.8); castleGateGroup.add(rf);
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(2.3, 10.6, 0.3), torchWoodMat); leaf.position.set(s * 1.45, 5.3, 2.1); leaf.rotation.y = s * -0.45; castleGateGroup.add(leaf);
+    });
+
+    function createWhiskeyLabelTex(bgColor, borderColor, subColor, title) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgColor || '#0d0d0d'; ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = borderColor || '#d4af37'; ctx.lineWidth = 8; ctx.strokeRect(14, 14, 228, 228);
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.strokeRect(24, 24, 208, 208);
+      ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center';
+      ctx.font = 'bold 42px Georgia,serif'; ctx.fillText(title || 'JACKYY', 128, 108);
+      ctx.fillStyle = subColor || '#f5c34b'; ctx.font = 'bold 20px Georgia,serif'; ctx.fillText('OLD NO. 7', 128, 148);
+      ctx.fillStyle = '#e5e7eb'; ctx.font = 'italic 18px Georgia,serif'; ctx.fillText('Whiskey', 128, 184);
+      return new THREE.CanvasTexture(c);
+    }
+    function createCokeLabelTex() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#2d1409'; ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(0, 72, 256, 112);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(0, 154); ctx.quadraticCurveTo(128, 120, 256, 140); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.font = 'italic bold 54px Georgia,serif'; ctx.fillText('COKE', 128, 134);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const playerGroup = new THREE.Group(); const playerModel = new THREE.Group(); playerGroup.add(playerModel); runnerWorldGroup.add(playerGroup);
+    const bottleBodyMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.18, metalness: 0.28 });
+    const bottleLabelMat = new THREE.MeshStandardMaterial({ map: createWhiskeyLabelTex('#0d0d0d', '#d4af37', '#f5c34b', 'JACKYY') });
+    const bottleCapMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.4 });
+    const jackBody = new THREE.Mesh(new THREE.BoxGeometry(1.14, 1.82, 0.86), [bottleBodyMat, bottleBodyMat, bottleBodyMat, bottleBodyMat, bottleLabelMat, bottleBodyMat]);
+    jackBody.position.y = 1.08; playerModel.add(jackBody);
+    const jackShoulder = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.24, 0.72), bottleBodyMat); jackShoulder.position.y = 2.08; playerModel.add(jackShoulder);
+    const jackNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.38, 0.48, 8), bottleBodyMat); jackNeck.position.y = 2.38; playerModel.add(jackNeck);
+    const jackCap = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.22, 10), bottleCapMat); jackCap.position.y = 2.72; playerModel.add(jackCap);
+    const pFootL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.2, 0.4), bottleBodyMat); pFootL.position.set(-0.28, 0.1, 0); playerModel.add(pFootL);
+    const pFootR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.2, 0.4), bottleBodyMat); pFootR.position.set(0.28, 0.1, 0); playerModel.add(pFootR);
+
+    const skinAccOrc = new THREE.Group();
+    const orcTuskMat = new THREE.MeshBasicMaterial({ color: 0xfefce8 });
+    [-0.68, 0.68].forEach(function (px) {
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.32, 0.56), new THREE.MeshStandardMaterial({ color: 0x3f2e21, metalness: 0.45 }));
+      sp.position.set(px, 1.85, 0); skinAccOrc.add(sp);
+    });
+    [-0.24, 0.24].forEach(function (tx) {
+      const tusk = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.28, 5), orcTuskMat);
+      tusk.position.set(tx, 1.0, 0.48); tusk.rotation.x = 0.35; skinAccOrc.add(tusk);
+    });
+    playerModel.add(skinAccOrc);
+
+    const skinAccElf = new THREE.Group();
+    const elfBottleHat = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.85, 8), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 }));
+    elfBottleHat.position.set(0, 3.12, 0); skinAccElf.add(elfBottleHat);
+    playerModel.add(skinAccElf);
+
+    const skinAccEmperor = new THREE.Group();
+    const empGoldMat = new THREE.MeshStandardMaterial({ color: 0xf5c34b, metalness: 0.85, roughness: 0.2 });
+    const empCrimsonMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.6 });
+    const empCrown = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.06, 6, 14), empGoldMat); empCrown.position.set(0, 2.74, 0); empCrown.rotation.x = Math.PI / 2; skinAccEmperor.add(empCrown);
+    [-0.42, 0.42].forEach(function (hx) {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.56, 6), empGoldMat); horn.position.set(hx, 3.05, 0); horn.rotation.z = hx < 0 ? 0.55 : -0.55; skinAccEmperor.add(horn);
+      const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 8), empCrimsonMat); pauldron.position.set(hx * 1.65, 1.88, 0); skinAccEmperor.add(pauldron);
+    });
+    [-0.22, 0.22].forEach(function (ex) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a })); eye.position.set(ex, 1.56, 0.46); skinAccEmperor.add(eye);
+    });
+    playerModel.add(skinAccEmperor);
+
+    const skinAccGolden = new THREE.Group();
+    const goldenAuraRing = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.07, 8, 28), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+    goldenAuraRing.rotation.x = Math.PI / 2; goldenAuraRing.position.set(0, 1.35, 0);
+    skinAccGolden.add(goldenAuraRing);
+    playerModel.add(skinAccGolden);
+
+    function applyBottleSkin(skinId) {
+      skinAccOrc.visible = false; skinAccElf.visible = false; skinAccEmperor.visible = false; skinAccGolden.visible = false;
+      document.body.classList.toggle('zaza-active', skinId === 'zaza');
+      if (skinId === 'orc') {
+        bottleBodyMat.color.setHex(0x16a34a); bottleBodyMat.metalness = 0.28; bottleBodyMat.roughness = 0.18; bottleCapMat.color.setHex(0x3f2e21);
+        bottleLabelMat.map = createWhiskeyLabelTex('#14532d', '#86efac', '#fef08a', 'ORC'); skinAccOrc.visible = true;
+      } else if (skinId === 'undead') {
+        bottleBodyMat.color.setHex(0x64748b); bottleBodyMat.metalness = 0.28; bottleBodyMat.roughness = 0.18; bottleCapMat.color.setHex(0x0f766e);
+        bottleLabelMat.map = createWhiskeyLabelTex('#1e293b', '#5eead4', '#99f6e4', 'UNDEAD');
+      } else if (skinId === 'elf') {
+        bottleBodyMat.color.setHex(0x0284c7); bottleBodyMat.metalness = 0.28; bottleBodyMat.roughness = 0.18; bottleCapMat.color.setHex(0x38bdf8);
+        bottleLabelMat.map = createWhiskeyLabelTex('#0c4a6e', '#7dd3fc', '#e0f2fe', 'ELF'); skinAccElf.visible = true;
+      } else if (skinId === 'emperor') {
+        bottleBodyMat.color.setHex(0x1f2937); bottleBodyMat.metalness = 0.28; bottleBodyMat.roughness = 0.18; bottleCapMat.color.setHex(0xf5c34b);
+        bottleLabelMat.map = createWhiskeyLabelTex('#7f1d1d', '#f5c34b', '#fef08a', 'EMP.'); skinAccEmperor.visible = true;
+      } else if (skinId === 'zaza') {
+        bottleBodyMat.color.setHex(0x22c55e); bottleBodyMat.metalness = 0.28; bottleBodyMat.roughness = 0.18; bottleCapMat.color.setHex(0xfacc15);
+        bottleLabelMat.map = createWhiskeyLabelTex('#052e16', '#4ade80', '#fef08a', 'ZAZA');
+      } else if (skinId === 'golden') {
+        bottleBodyMat.color.setHex(0xfacc15); bottleBodyMat.metalness = 0.92; bottleBodyMat.roughness = 0.14; bottleCapMat.color.setHex(0xfef08a);
+        bottleLabelMat.map = createWhiskeyLabelTex('#713f12', '#fef08a', '#ffffff', 'GOLD'); skinAccGolden.visible = true;
+      } else {
+        bottleBodyMat.color.setHex(0xb45309); bottleBodyMat.metalness = 0.28; bottleBodyMat.roughness = 0.18; bottleCapMat.color.setHex(0x111111);
+        bottleLabelMat.map = createWhiskeyLabelTex('#0d0d0d', '#d4af37', '#f5c34b', 'JACKYY');
+      }
+      bottleLabelMat.needsUpdate = true;
+    }
+    applyBottleSkin(equippedSkin);
+
+    function getSkinPaddleColor() {
+      if (equippedSkin === 'orc') return '#16a34a';
+      if (equippedSkin === 'undead') return '#64748b';
+      if (equippedSkin === 'elf') return '#0284c7';
+      if (equippedSkin === 'emperor') return '#991b1b';
+      if (equippedSkin === 'golden') return '#f5c34b';
+      if (equippedSkin === 'zaza') return 'hsl(' + ((performance.now() * 0.28) % 360) + ', 95%, 52%)';
+      return '#b45309';
+    }
+
+    const blobShadow = new THREE.Mesh(new THREE.CircleGeometry(0.95, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.46 }));
+    blobShadow.rotation.x = -Math.PI / 2; blobShadow.position.y = 0.03; playerGroup.add(blobShadow);
+
+    const elfGroup = new THREE.Group();
+    const elfTunic = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.52, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); elfTunic.position.y = 0.26; elfGroup.add(elfTunic);
+    const elfHead = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), new THREE.MeshBasicMaterial({ color: 0xbae6fd })); elfHead.position.y = 0.62; elfGroup.add(elfHead);
+    const elfHat = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.36, 8), new THREE.MeshBasicMaterial({ color: 0x0284c7 })); elfHat.position.y = 0.9; elfGroup.add(elfHat);
+    elfGroup.position.set(0, 0.65, 1.05); elfGroup.visible = false; playerGroup.add(elfGroup);
+
+    // Slimmer vertical oval Divine Shield
+    const divineShieldGroup = new THREE.Group();
+    const divineShieldMesh = new THREE.Mesh(new THREE.SphereGeometry(1.05, 18, 18), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.28, wireframe: true }));
+    divineShieldMesh.scale.set(0.86, 1.48, 0.86);
+    divineShieldGroup.add(divineShieldMesh);
+    const shieldRingMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+    const shieldRingH = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.055, 8, 28), shieldRingMat);
+    shieldRingH.rotation.x = Math.PI / 2;
+    const shieldRingV = new THREE.Mesh(new THREE.TorusGeometry(1.38, 0.055, 8, 28), shieldRingMat);
+    shieldRingV.scale.set(0.76, 1.08, 1);
+    divineShieldGroup.add(shieldRingH);
+    divineShieldGroup.add(shieldRingV);
+    divineShieldGroup.position.y = 1.25;
+    divineShieldGroup.visible = false;
+    playerGroup.add(divineShieldGroup);
+
+    function createJanOrcMesh() {
+      const g = new THREE.Group();
+      const orcSkinMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.72 });
+      const orcArmorMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.85 });
+      const orcTorso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.82, 0.44), orcArmorMat); orcTorso.position.y = 0.76; g.add(orcTorso);
+      const orcHead = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.42), orcSkinMat); orcHead.position.y = 1.38; g.add(orcHead);
+      [-0.28, 0.28].forEach(function (ex) {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.22, 5), orcSkinMat); ear.position.set(ex, 1.4, 0); ear.rotation.z = ex < 0 ? 1.1 : -1.1; g.add(ear);
+      });
+      const bowArc = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.045, 6, 14, Math.PI), new THREE.MeshStandardMaterial({ color: 0x7c4a21, roughness: 0.8 }));
+      bowArc.position.set(0.42, 0.92, -0.35); bowArc.rotation.y = Math.PI / 2; bowArc.rotation.z = -Math.PI / 2; g.add(bowArc);
+      return g;
+    }
+    function createRawMayorMesh() {
+      const g = new THREE.Group();
+      const paladinArmor = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.65, roughness: 0.28 });
+      const hoodMat = new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.6 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.7 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.9, 0.48), paladinArmor); body.position.y = 0.76; g.add(body);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.44), skinMat); head.position.y = 1.4; g.add(head);
+      const hood = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.48, 8), hoodMat); hood.position.y = 1.72; g.add(hood);
+      const hammer = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.24, 0.52), new THREE.MeshStandardMaterial({ color: 0xfef08a, metalness: 0.8 }));
+      hammer.position.set(-0.52, 1.05, -0.2); g.add(hammer);
+      return g;
+    }
+    function createGustavMesh() {
+      const g = new THREE.Group();
+      const robeMat = new THREE.MeshStandardMaterial({ color: 0x4c1d95, roughness: 0.7 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0xc084fc, emissive: 0x7e22ce, emissiveIntensity: 0.4 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.75 });
+      const robe = new THREE.Mesh(new THREE.ConeGeometry(0.46, 1.15, 8), robeMat); robe.position.y = 0.58; g.add(robe);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), skinMat); head.position.y = 1.36; g.add(head);
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), trimMat); orb.position.set(0.48, 1.25, -0.25); g.add(orb);
+      [-0.36, 0.36].forEach(function (wx) {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.08), new THREE.MeshBasicMaterial({ color: 0x52525b }));
+        wing.position.set(wx, 1.05, 0.28); wing.rotation.z = wx < 0 ? 0.3 : -0.3; g.add(wing);
+      });
+      return g;
+    }
+
+    const janOrcGroup = createJanOrcMesh();
+    janOrcGroup.position.set(1.38, 0, -0.2); janOrcGroup.visible = false; playerGroup.add(janOrcGroup);
+
+    const mayorRunnerGroup = createRawMayorMesh();
+    mayorRunnerGroup.position.set(-1.38, 0, -0.2); mayorRunnerGroup.visible = false; playerGroup.add(mayorRunnerGroup);
+
+    const gustavRunnerGroup = createGustavMesh();
+    gustavRunnerGroup.position.set(0, 0.2, 1.25); gustavRunnerGroup.visible = false; playerGroup.add(gustavRunnerGroup);
+
+    const janCatGroup = new THREE.Group();
+    const catFurMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.55 });
+    const catBody = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.26, 0.62), catFurMat); catBody.position.y = 0.28; janCatGroup.add(catBody);
+    const catHead = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.24, 0.26), catFurMat); catHead.position.set(0, 0.46, -0.34); janCatGroup.add(catHead);
+    [-0.08, 0.08].forEach(function (ex) {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.12, 4), catFurMat); ear.position.set(ex, 0.62, -0.34); janCatGroup.add(ear);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), new THREE.MeshBasicMaterial({ color: 0xfacc15 })); eye.position.set(ex, 0.48, -0.47); janCatGroup.add(eye);
+    });
+    const catTail = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.42, 5), catFurMat); catTail.position.set(0, 0.44, 0.36); catTail.rotation.x = 0.6; janCatGroup.add(catTail);
+    janCatGroup.position.set(0, 0, -2.85); janCatGroup.visible = false; playerGroup.add(janCatGroup);
+
+    const chaserGroup = new THREE.Group(); runnerWorldGroup.add(chaserGroup);
+    const cokeBody = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 1.65, 16), new THREE.MeshStandardMaterial({ map: createCokeLabelTex(), roughness: 0.25 }));
+    cokeBody.position.y = 1.0; chaserGroup.add(cokeBody);
+    const cokeCap = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.22, 12), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+    cokeCap.position.y = 2.15; chaserGroup.add(cokeCap);
+    chaserGroup.position.set(0, 0, 4.2);
+
+    const csFloor = new THREE.Mesh(new THREE.PlaneGeometry(36, 40), new THREE.MeshStandardMaterial({ color: 0x2a201f, roughness: 0.9 }));
+    csFloor.rotation.x = -Math.PI / 2; cutsceneGroup.add(csFloor);
+    const csBack = new THREE.Mesh(new THREE.BoxGeometry(36, 20, 2), new THREE.MeshStandardMaterial({ color: 0x3b2a2a, roughness: 0.9 }));
+    csBack.position.set(0, 10, -14); cutsceneGroup.add(csBack);
+    let csJack = playerModel.clone(); csJack.position.set(0, 0, 4); cutsceneGroup.add(csJack);
+
+    const csBoss = new THREE.Group();
+    const csRobeMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.72 });
+    const csSkinMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.78 });
+    const csIronMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, metalness: 0.68, roughness: 0.38 });
+    const csGoldMat = new THREE.MeshStandardMaterial({ color: 0xf5c34b, metalness: 0.88, roughness: 0.22 });
+    const csBeardMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.9 });
+    const csEyeMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+    const csSkirt = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.75, 2.6, 10), csRobeMat); csSkirt.position.y = 1.3; csBoss.add(csSkirt);
+    [-1.0, 1.0].forEach(function (bx) { const boot = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.75, 1.5), csIronMat); boot.position.set(bx, 0.38, 0.35); csBoss.add(boot); });
+    const csTorso = new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.2, 2.6), csIronMat); csTorso.position.y = 3.8; csBoss.add(csTorso);
+    const csRobeFront = new THREE.Mesh(new THREE.BoxGeometry(2.1, 3.3, 2.74), csRobeMat); csRobeFront.position.y = 3.7; csBoss.add(csRobeFront);
+    const csBelt = new THREE.Mesh(new THREE.BoxGeometry(3.95, 0.55, 2.8), csIronMat); csBelt.position.y = 2.6; csBoss.add(csBelt);
+    const csBuckle = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.72, 0.25), csGoldMat); csBuckle.position.set(0, 2.6, 1.44); csBoss.add(csBuckle);
+    [-2.45, 2.45].forEach(function (px) {
+      const pauldron = new THREE.Mesh(new THREE.SphereGeometry(1.15, 10, 10), csIronMat); pauldron.position.set(px, 4.95, 0); pauldron.scale.set(1.1, 0.85, 1.1); csBoss.add(pauldron);
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.14, 6, 14), csGoldMat); trim.position.set(px, 4.85, 0); trim.rotation.x = Math.PI / 2; csBoss.add(trim);
+    });
+    const csHead = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.9, 1.95), csSkinMat); csHead.position.y = 6.2; csBoss.add(csHead);
+    const csHelm = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.25, 1.0, 8), csIronMat); csHelm.position.y = 7.05; csBoss.add(csHelm);
+    const csCrown = new THREE.Mesh(new THREE.TorusGeometry(1.16, 0.12, 6, 16), csGoldMat); csCrown.position.y = 6.85; csCrown.rotation.x = Math.PI / 2; csBoss.add(csCrown);
+    [-1.18, 1.18].forEach(function (hx) { const horn = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.45, 7), csGoldMat); horn.position.set(hx, 7.6, 0.2); horn.rotation.z = hx < 0 ? 0.65 : -0.65; csBoss.add(horn); });
+    [-0.5, 0.5].forEach(function (ex) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), csEyeMat); e.position.set(ex, 6.25, 1.02); csBoss.add(e); });
+    const csBeardMain = new THREE.Mesh(new THREE.BoxGeometry(1.75, 2.2, 0.9), csBeardMat); csBeardMain.position.set(0, 4.75, 1.12); csBoss.add(csBeardMain);
+    [-0.55, 0.55].forEach(function (bx) {
+      const braid = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.16, 2.6, 7), csBeardMat); braid.position.set(bx, 4.2, 1.38); csBoss.add(braid);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.06, 6, 10), csGoldMat); ring.position.set(bx, 3.6, 1.38); ring.rotation.x = Math.PI / 2; csBoss.add(ring);
+    });
+    const staffShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 6.2, 8), csGoldMat); staffShaft.position.set(2.75, 3.8, 1.0); csBoss.add(staffShaft);
+    const hammerHead = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.95, 0.95), csIronMat); hammerHead.position.set(2.75, 6.7, 1.0); csBoss.add(hammerHead);
+    csBoss.position.set(0, 18, -5); cutsceneGroup.add(csBoss);
+
+    // ============================================================
+    // 6. OBSTACLES, COINS, POWER-UPS, ARROWS & PARTICLES
+    // ============================================================
+    const LANES = [-2.9, 0, 2.9];
+    const obstacles = [], collectibles = [], arrows = [], particles = [];
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x7c4a21, roughness: 0.82 });
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x6b6763, roughness: 0.94 });
+    const mossMat = new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.9 });
+    const dwarfArmorMat = new THREE.MeshStandardMaterial({ color: 0x374151, metalness: 0.58, roughness: 0.42 });
+    const coinGoldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xb45309, emissiveIntensity: 0.4, metalness: 0.9, roughness: 0.14 });
+    const coinRimMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, metalness: 0.96, roughness: 0.08 });
+    const arrowShaftMat = new THREE.MeshBasicMaterial({ color: 0x22ff55 });
+    const arrowTipMat = new THREE.MeshBasicMaterial({ color: 0x4ade80 });
+    const arrowAuraMat = new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.48 });
+    const stoolSeatGeo = new THREE.CylinderGeometry(0.75, 0.72, 0.22, 12);
+    const stoolLegGeo = new THREE.CylinderGeometry(0.08, 0.1, 1.65, 6);
+    const stoolRungGeo = new THREE.TorusGeometry(0.5, 0.05, 6, 12);
+    const shardGeo = new THREE.BoxGeometry(0.24, 0.24, 0.14);
+
+    function createWoodenBarStool(laneIdx, z) {
+      const g = new THREE.Group();
+      const seat = new THREE.Mesh(stoolSeatGeo, woodMat); seat.position.y = 1.65; g.add(seat);
+      [[-0.45,-0.45],[0.45,-0.45],[-0.45,0.45],[0.45,0.45]].forEach(function (p) { const leg = new THREE.Mesh(stoolLegGeo, woodMat); leg.position.set(p[0], 0.82, p[1]); g.add(leg); });
+      const rung = new THREE.Mesh(stoolRungGeo, woodMat); rung.rotation.x = Math.PI / 2; rung.position.y = 0.65; g.add(rung);
+      g.position.set(LANES[laneIdx], 0, z); g.userData = { type: 'stool', lane: laneIdx, hit: false }; runnerWorldGroup.add(g); obstacles.push(g);
+    }
+    function createStonePillar(laneIdx, z) {
+      const g = new THREE.Group();
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.4, 1.5), stoneMat); plinth.position.y = 0.2; g.add(plinth);
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.58, 1.9, 8), stoneMat); shaft.position.y = 1.35; g.add(shaft);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.32, 1.4), stoneMat); cap.position.y = 2.4; g.add(cap);
+      const moss = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 0.35), mossMat); moss.position.set(0.42, 0.5, 0.48); g.add(moss);
+      g.position.set(LANES[laneIdx], 0, z); g.userData = { type: 'pillar', lane: laneIdx, hit: false }; runnerWorldGroup.add(g); obstacles.push(g);
+    }
+    function createDarkIronDwarf(laneIdx, z) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.25, 0.9), dwarfArmorMat); body.position.y = 0.85; g.add(body);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.72, 0.76), dwarfArmorMat); head.position.y = 1.82; g.add(head);
+      [-0.48, 0.48].forEach(function (hx) { const horn = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.45, 6), coinRimMat); horn.position.set(hx, 2.25, 0); horn.rotation.z = hx < 0 ? 0.5 : -0.5; g.add(horn); });
+      [-0.2, 0.2].forEach(function (ex) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), new THREE.MeshBasicMaterial({ color: 0xf97316 })); eye.position.set(ex, 1.86, 0.4); g.add(eye); });
+      const hammer = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.35, 0.35), stoneMat); hammer.position.set(0.85, 1.2, 0.4); g.add(hammer);
+      g.position.set(LANES[laneIdx], 0, z); g.userData = { type: 'dwarf', lane: laneIdx, hit: false }; runnerWorldGroup.add(g); obstacles.push(g);
+    }
+
+    function spawnArrowVolley() {
+      const baseX = playerGroup.position.x + 1.3;
+      [-0.7, 0, 0.7].forEach(function (spread) {
+        const ag = new THREE.Group();
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 1.75, 6), arrowShaftMat); shaft.rotation.x = Math.PI / 2; ag.add(shaft);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.46, 6), arrowTipMat); tip.rotation.x = -Math.PI / 2; tip.position.z = -1.05; ag.add(tip);
+        const aura = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 2.15, 8), arrowAuraMat); aura.rotation.x = Math.PI / 2; ag.add(aura);
+        ag.position.set(baseX + spread * 0.55, 1.15, -1.0); runnerWorldGroup.add(ag);
+        arrows.push({ mesh: ag, vx: spread * 3.8, vz: -78, life: 1.3 });
+      });
+      AudioFX.playArrow();
+    }
+
+    function spawnGoldCoin(x, y, z) {
+      const g = new THREE.Group();
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 16), coinGoldMat); disc.rotation.x = Math.PI / 2; g.add(disc);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.055, 6, 16), coinRimMat); g.add(rim);
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), coinRimMat); gem.scale.z = 0.5; g.add(gem);
+      g.position.set(x, y, z); g.userData = { type: 'coin', baseY: y, phase: Math.random() * 6.28 }; runnerWorldGroup.add(g); collectibles.push(g);
+    }
+
+    function spawnPowerup(x, y, z, type, colorHex, emissiveHex) {
+      const g = new THREE.Group();
+      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.54, 0), new THREE.MeshStandardMaterial({ color: colorHex, emissive: emissiveHex, emissiveIntensity: 0.85, roughness: 0.2, metalness: 0.5 }));
+      g.add(core);
+      if (type === 'mayor') {
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+        const ringH = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.06, 8, 24), ringMat);
+        ringH.rotation.x = Math.PI / 2;
+        const ringV = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.06, 8, 24), ringMat);
+        g.add(ringH); g.add(ringV);
+        g.userData.ringH = ringH; g.userData.ringV = ringV;
+      }
+      g.position.set(x, y, z); g.userData.type = type; g.userData.baseY = y; g.userData.phase = Math.random() * 6.28;
+      runnerWorldGroup.add(g); collectibles.push(g);
+    }
+
+    function spawnBurst(pos, colorHex, count, isReverse) {
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(shardGeo, new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 1 }));
+        const vx = (Math.random() - 0.5) * 9, vy = 2 + Math.random() * 7, vz = (Math.random() - 0.5) * 9;
+        const startPos = pos.clone();
+        if (isReverse) { startPos.x += vx * 0.55; startPos.y += vy * 0.55; startPos.z += vz * 0.55; }
+        m.position.copy(startPos); runnerWorldGroup.add(m);
+        particles.push({ mesh: m, vx: vx, vy: vy, vz: vz, life: isReverse ? 2.0 : 1.0, maxLife: isReverse ? 2.0 : 1.0, rev: !!isReverse, startPos: startPos, target: pos.clone() });
+      }
+    }
+
+    // ============================================================
+    // 7. GAME STATE & DISTINCT BOSS LEVEL PALETTES
+    // ============================================================
+    let state = 'menu';
+    let endlessMode = false;
+    let pausedFromState = null;
+    let countdownTimer = 0;
+    let lastCountdownInt = 0;
+    let score = 0, runCoins = 0, speed = 26, runTime = 0, spawnTimer = 0;
+    let lane = 1, playerY = 0, playerVy = 0, isGrounded = true, duckTimer = 0;
+    let botRogueTimer = 0, botRogueRollAccum = 0;
+    let janTimer = 0, janShotAccum = 0;
+    let mayorHits = 0, mayorTimer = 0, mayorBeepAccum = 0;
+    let popupUsedThisRun = false, popupRollAccum = 0, popupPauseTimer = 0, popupCooldown = 0;
+    let deathTimer = 0, pendingReason = '', resurrectTimer = 0;
+    let taperTimer = 0, approachTimer = 0, cutsceneTimer = 0, dwarfSlamPlayed = false;
+    const BOSS_SPAWN_SCORES = [25000, 50000, 80000, 120000, 150000, 200000, 250000];
+    let nextBossScore = BOSS_SPAWN_SCORES[0], bossTier = 0;
+
+    const BOSS_PALETTES = [
+      { name: 'Emperor Thaurissan', robe: '#991b1b', trim: '#f5c34b', eye: '#fef08a', aura: '239, 68, 68', brick: '#78716c', brickDark: '#2b2624' },
+      { name: 'Archlord Thaurissan', robe: '#1d4ed8', trim: '#67e8f9', eye: '#a5f3fc', aura: '56, 189, 248', brick: '#475569', brickDark: '#1e293b' },
+      { name: 'Flameking Thaurissan', robe: '#ea580c', trim: '#fde047', eye: '#fef08a', aura: '251, 146, 60', brick: '#7c2d12', brickDark: '#2c1208' },
+      { name: 'Voidlord Thaurissan', robe: '#6b21a8', trim: '#e879f9', eye: '#f5d0fe', aura: '192, 132, 252', brick: '#4c1d95', brickDark: '#1e1035' },
+      { name: 'Dreadking Thaurissan', robe: '#065f46', trim: '#34d399', eye: '#a7f3d0', aura: '52, 211, 153', brick: '#1f4d3e', brickDark: '#0d221b' },
+      { name: 'Ironfang Thaurissan', robe: '#334155', trim: '#fb7185', eye: '#fda4af', aura: '251, 113, 133', brick: '#52525b', brickDark: '#18181b' },
+      { name: 'Zaza King Thaurissan', robe: '#166534', trim: '#4ade80', eye: '#fef08a', aura: '74, 222, 128', brick: '#14532d', brickDark: '#052e16' }
+    ];
+    function getBossTheme(tier) {
+      const base = BOSS_PALETTES[tier % BOSS_PALETTES.length];
+      const level = tier + 1;
+      return {
+        level: level, baseName: base.name,
+        displayName: level === 1 ? base.name : (base.name + ' Lvl ' + level),
+        robe: base.robe, trim: base.trim, eye: base.eye, aura: base.aura, brick: base.brick, brickDark: base.brickDark
+      };
+    }
+
+    const BOSS_TAUNTS = [
+      'Goo goo, you miss!', 'My bottle is bigger!', "Baby Jackyy can't aim!", 'Wah wah, try harder!',
+      'You smell like cheap soda!', 'Did you just drop your binky?', 'Peek-a-boo, I broke your brick!',
+      'No potty break for you!', 'I am telling my mom on you!', 'Poopy head missed the ball!',
+      'Nap time for little Jackyy!', 'You bounce like a soggy diaper!', 'Cry more, sippy cup!',
+      'Me big boss, you teeny grape!', 'Oopsie daisy, butterfingers!', 'Stop hitting my shiny bricks, meanie!',
+      'That tickled my belly button!', 'Booger face cannot beat me!'
+    ];
+    const BOSS_PAIN_SHOUTS = ['ARGH!', 'OW! HEY!', 'GRAAH!', 'MY FACE!', 'OUCH! STOP IT!', 'RAAAGH!', 'GAAH!'];
+    let bossHp = 6, bossMaxHp = 6, bossWave = 1, playerBossHp = 15, bossHitFlash = 0, playerHurtTimer = 0;
+    let bossTauntTimer = 15, bossTauntHideTimer = null, feverTimer = 0, bossAngryMusicActive = false;
+    let bossResurrectTimer = 0;
+    let paddle = { x: 400, y: 500, w: 120, h: 22 };
+    let balls = [], bricks = [], fallingBricks = [], queuedPower = null, bossJanTimer = 0, bossMayorTimer = 0, bossGustavTimer = 0;
+    let waitingForBricks = false;
+    let fallingQueue = [];
+    let fallingRefillTimer = 0;
+    let fallingRefillCount = 0;
+    let finalBeamCutsceneTimer = 0;
+    let finalVictoryStomp = false;
+    let bossRect = { x: 300, y: 112, w: 160, h: 66 };
+    let bossShockwaves = [], bossEmbers = [], bossDeathTimer = 0, bossDeathPieces = [];
+    let victoryDanceTimer = 0;
+    let keysDown = {};
+    let rogueHideTimer = null, mayorHideTimer = null, cutinHideTimer = null;
+    let shopReturnTarget = 'gameover';
+
+    // Board-clear special event state (Boss 2+, independent 20% each for Jan Lovec, Raw Mayor & Gustav Hnusak)
+    let janEventUsedThisBoss = false;
+    let mayorEventUsedThisBoss = false;
+    let gustavEventUsedThisBoss = false;
+    let boardClearEvent = null;
+
+    // ============================================================
+    // 8. UI & SKIN HELPERS
+    // ============================================================
+    function updateGameOverBottleSVG() {
+      const s1 = document.getElementById('go-shard-stop-1'), s2 = document.getElementById('go-shard-stop-2');
+      const sh2 = document.getElementById('go-shard-2'), sh3 = document.getElementById('go-shard-3');
+      const sh4 = document.getElementById('go-shard-4'), sh5 = document.getElementById('go-shard-5');
+      const lBg = document.getElementById('go-label-bg'), lTxt = document.getElementById('go-label-text');
+      if (!s1 || !lBg || !lTxt) return;
+      const themes = {
+        classic: { c1: '#f59e0b', c2: '#78350f', mid: '#d97706', dk: '#b45309', deep: '#92400e', lbg: '#1c1917', lstroke: '#f5c34b', txt: 'JACKYY' },
+        orc:     { c1: '#4ade80', c2: '#14532d', mid: '#22c55e', dk: '#16a34a', deep: '#15803d', lbg: '#14532d', lstroke: '#86efac', txt: 'ORC' },
+        undead:  { c1: '#94a3b8', c2: '#0f766e', mid: '#64748b', dk: '#475569', deep: '#334155', lbg: '#1e293b', lstroke: '#5eead4', txt: 'UNDEAD' },
+        elf:     { c1: '#38bdf8', c2: '#0c4a6e', mid: '#0ea5e9', dk: '#0284c7', deep: '#0369a1', lbg: '#0c4a6e', lstroke: '#7dd3fc', txt: 'ELF' },
+        emperor: { c1: '#ef4444', c2: '#1f2937', mid: '#991b1b', dk: '#7f1d1d', deep: '#450a0a', lbg: '#7f1d1d', lstroke: '#f5c34b', txt: 'EMP.' },
+        zaza:    { c1: '#4ade80', c2: '#14532d', mid: '#22c55e', dk: '#a855f7', deep: '#38bdf8', lbg: '#052e16', lstroke: '#4ade80', txt: 'ZAZA' },
+        golden:  { c1: '#fef08a', c2: '#b45309', mid: '#facc15', dk: '#eab308', deep: '#ca8a04', lbg: '#713f12', lstroke: '#fef08a', txt: 'GOLD' }
+      };
+      const t = themes[equippedSkin] || themes.classic;
+      s1.setAttribute('stop-color', t.c1); s2.setAttribute('stop-color', t.c2);
+      if (sh2) sh2.setAttribute('fill', t.mid); if (sh3) sh3.setAttribute('fill', t.dk);
+      if (sh4) sh4.setAttribute('fill', t.deep); if (sh5) sh5.setAttribute('fill', t.dk);
+      lBg.setAttribute('fill', t.lbg); lBg.setAttribute('stroke', t.lstroke); lTxt.textContent = t.txt;
+    }
+
+    function refreshMetaUI() {
+      document.getElementById('start-best').textContent = bestScore.toLocaleString();
+      document.getElementById('start-gold').textContent = bankedGold + 'g';
+      document.getElementById('start-costumes').textContent = costumeCoins;
+      document.getElementById('shop-gold').textContent = bankedGold;
+      document.getElementById('shop-costumes').textContent = costumeCoins;
+      document.getElementById('shop-zaza').textContent = zazaCoins;
+
+      const bj = document.getElementById('btn-buy-jan'); bj.textContent = shopOwned.jan ? 'Owned' : '200g'; bj.disabled = shopOwned.jan || bankedGold < 200;
+      const bm = document.getElementById('btn-buy-mayor'); bm.textContent = shopOwned.mayor ? 'Owned' : '200g'; bm.disabled = shopOwned.mayor || bankedGold < 200;
+      const bg = document.getElementById('btn-buy-gustav'); bg.textContent = shopOwned.gustav ? 'Owned' : '100g'; bg.disabled = shopOwned.gustav || bankedGold < 100;
+
+      badgeGustav.classList.toggle('hidden', !shopOwned.gustav);
+      const bossGustavReadyBadge = document.getElementById('boss-badge-gustav-ready');
+      if (bossGustavReadyBadge) bossGustavReadyBadge.classList.toggle('hidden', !shopOwned.gustav);
+
+      [
+        { id: 'classic', btn: 'btn-skin-classic', cost: 0, mode: 'costume' },
+        { id: 'orc', btn: 'btn-skin-orc', cost: 1, mode: 'costume' },
+        { id: 'undead', btn: 'btn-skin-undead', cost: 1, mode: 'costume' },
+        { id: 'elf', btn: 'btn-skin-elf', cost: 1, mode: 'costume' },
+        { id: 'emperor', btn: 'btn-skin-emperor', cost: 10, mode: 'costume' },
+        { id: 'zaza', btn: 'btn-skin-zaza', cost: 1, mode: 'zaza' },
+        { id: 'golden', btn: 'btn-skin-golden', cost: 100000, mode: 'gold' }
+      ].forEach(function (s) {
+        const el = document.getElementById(s.btn);
+        if (!el) return;
+        if (equippedSkin === s.id) { el.textContent = 'Equipped'; el.disabled = true; }
+        else if (ownedSkins[s.id]) { el.textContent = 'Equip'; el.disabled = false; }
+        else if (s.mode === 'zaza') { el.textContent = s.cost + ' 🍃'; el.disabled = zazaCoins < s.cost; }
+        else if (s.mode === 'gold') { el.textContent = s.cost.toLocaleString() + 'g'; el.disabled = bankedGold < s.cost; }
+        else { el.textContent = s.cost + ' 🎭'; el.disabled = costumeCoins < s.cost; }
+      });
+    }
+
+    function selectOrBuySkin(id, cost, mode) {
+      if (ownedSkins[id]) { equippedSkin = id; safeSet('jc_equipped_skin', id); applyBottleSkin(id); refreshMetaUI(); return; }
+      if (mode === 'zaza') {
+        if (zazaCoins >= cost) {
+          zazaCoins -= cost; ownedSkins[id] = true; equippedSkin = id;
+          safeSet('jc_zaza_coins', zazaCoins); safeSet('jc_owned_skins', JSON.stringify(ownedSkins)); safeSet('jc_equipped_skin', id);
+          applyBottleSkin(id); AudioFX.playCoin(); refreshMetaUI();
+        }
+        return;
+      }
+      if (mode === 'gold') {
+        if (bankedGold >= cost) {
+          bankedGold -= cost; ownedSkins[id] = true; equippedSkin = id;
+          safeSet('jc_banked_gold', bankedGold); safeSet('jc_owned_skins', JSON.stringify(ownedSkins)); safeSet('jc_equipped_skin', id);
+          applyBottleSkin(id); AudioFX.playCoin(); refreshMetaUI();
+        }
+        return;
+      }
+      if (costumeCoins >= cost) {
+        costumeCoins -= cost; ownedSkins[id] = true; equippedSkin = id;
+        safeSet('jc_costume_coins', costumeCoins); safeSet('jc_owned_skins', JSON.stringify(ownedSkins)); safeSet('jc_equipped_skin', id);
+        applyBottleSkin(id); AudioFX.playCoin(); refreshMetaUI();
+      }
+    }
+
+    function showRogueBanner(msg) {
+      if (rogueHideTimer) clearTimeout(rogueHideTimer);
+      rogueBannerText.textContent = msg;
+      rogueBanner.classList.remove('hidden'); rogueBanner.classList.add('block');
+      rogueHideTimer = setTimeout(function () { rogueBanner.classList.add('hidden'); rogueBanner.classList.remove('block'); }, 2400);
+    }
+    function showMayorBanner(msg) {
+      if (mayorHideTimer) clearTimeout(mayorHideTimer);
+      mayorBannerText.textContent = msg;
+      mayorBanner.classList.remove('hidden'); mayorBanner.classList.add('block');
+      mayorHideTimer = setTimeout(function () { mayorBanner.classList.add('hidden'); mayorBanner.classList.remove('block'); }, 2400);
+    }
+
+    function speakBossTaunt(line) {
+      if (bossTauntHideTimer) clearTimeout(bossTauntHideTimer);
+      bossTauntBubble.textContent = '"' + line + '"';
+      bossTauntBubble.classList.remove('hidden');
+      bossTauntHideTimer = setTimeout(function () { bossTauntBubble.classList.add('hidden'); }, 3600);
+      AudioFX.playBossChirp(false, false);
+    }
+
+    function speakBossAngry(line, isDeath) {
+      if (bossTauntHideTimer) clearTimeout(bossTauntHideTimer);
+      bossTauntBubble.textContent = '"' + line + '"';
+      bossTauntBubble.classList.remove('hidden');
+      bossTauntHideTimer = setTimeout(function () { bossTauntBubble.classList.add('hidden'); }, isDeath ? 2600 : 1800);
+      AudioFX.playBossChirp(!isDeath, isDeath);
+    }
+
+    function openPauseMenu() {
+      if (state !== 'playing' && state !== 'boss') return;
+      pausedFromState = state; state = 'pausedMenu';
+      btnRestartWave.classList.toggle('hidden', pausedFromState !== 'boss');
+      pauseScreen.classList.remove('hidden'); pauseScreen.classList.add('flex');
+    }
+    function restartCurrentBossWave() {
+      if (state !== 'pausedMenu' || pausedFromState !== 'boss') return;
+      boardClearEvent = null;
+      queuedPower = null;
+      balls = [];
+      fallingBricks = [];
+      bossShockwaves = [];
+      buildBossBricks();
+      waitingForBricks = true;
+      updateBossHUD();
+      resumeFromPause();
+    }
+    function resumeFromPause() {
+      if (state !== 'pausedMenu' || !pausedFromState) return;
+      pauseScreen.classList.add('hidden'); pauseScreen.classList.remove('flex');
+      countdownTimer = 3.0; lastCountdownInt = 4;
+      countdownOverlay.classList.remove('hidden'); countdownOverlay.classList.add('flex');
+      state = 'unpauseCountdown'; lastTime = performance.now();
+    }
+    function quitToMenuFromPause() {
+      pausedFromState = null;
+      pauseScreen.classList.add('hidden'); pauseScreen.classList.remove('flex');
+      countdownOverlay.classList.add('hidden'); countdownOverlay.classList.remove('flex');
+      hud.classList.add('hidden'); hud.classList.remove('flex'); btnPause.classList.add('hidden');
+      bossScreen.classList.add('hidden'); bossScreen.classList.remove('flex');
+      startScreen.classList.remove('hidden'); startScreen.classList.add('flex');
+      AudioFX.startMenuMusic(); state = 'menu'; refreshMetaUI();
+    }
+
+    function clearWorldEntities() {
+      obstacles.forEach(function (o) { runnerWorldGroup.remove(o); }); obstacles.length = 0;
+      collectibles.forEach(function (c) { runnerWorldGroup.remove(c); }); collectibles.length = 0;
+      arrows.forEach(function (a) { runnerWorldGroup.remove(a.mesh); }); arrows.length = 0;
+      particles.forEach(function (p) { runnerWorldGroup.remove(p.mesh); }); particles.length = 0;
+    }
+
+    function spawnPattern(zStart, density) {
+      const lanes = [0, 1, 2].sort(function () { return Math.random() - 0.5; });
+      const maxBlocks = Math.random() < 0.42 ? 2 : 1;
+      let count = 0;
+      for (let i = 0; i < maxBlocks; i++) {
+        if (Math.random() < density) {
+          const r = Math.random();
+          if (r < 0.34) createWoodenBarStool(lanes[count], zStart);
+          else if (r < 0.67) createStonePillar(lanes[count], zStart);
+          else createDarkIronDwarf(lanes[count], zStart);
+          count++;
+        }
+      }
+      const safeX = LANES[lanes[Math.min(count, 2)]];
+      const roll = Math.random();
+      if (roll < 0.045 && botRogueTimer <= 0) spawnPowerup(safeX, 1.45, zStart - 2.5, 'rogue', 0x38bdf8, 0x0284c7);
+      else if (shopOwned.jan && janTimer <= 0 && roll >= 0.045 && roll < 0.11125) spawnPowerup(safeX, 1.45, zStart - 2.5, 'jan', 0x22c55e, 0x15803d);
+      else if (shopOwned.mayor && mayorHits <= 0 && roll >= 0.11125 && roll < 0.17625) spawnPowerup(safeX, 1.45, zStart - 2.5, 'mayor', 0xfacc15, 0xca8a04);
+      else { for (let k = 0; k < 4; k++) spawnGoldCoin(safeX, 1.15, zStart + 4 - k * 2.5); }
+    }
+
+    // ============================================================
+    // 9. RUN LIFECYCLE
+    // ============================================================
+    function startRun(isEndless) {
+      AudioFX.ensure(); AudioFX.startRunMusic();
+      clearWorldEntities(); applyBottleSkin(equippedSkin);
+      endlessMode = !!isEndless;
+      state = 'playing'; score = 0; runCoins = 0; speed = 26; runTime = 0; spawnTimer = 0;
+      lane = 1; playerY = 0; playerVy = 0; isGrounded = true; duckTimer = 0;
+      botRogueTimer = 0; botRogueRollAccum = 0; janTimer = 0; janShotAccum = 0; mayorHits = 0; mayorTimer = 0; mayorBeepAccum = 0;
+      popupUsedThisRun = false; popupRollAccum = 0; popupPauseTimer = 0; popupCooldown = 0;
+      nextBossScore = endlessMode ? Infinity : BOSS_SPAWN_SCORES[0]; bossTier = 0; taperTimer = 0; approachTimer = 0;
+
+      playerGroup.position.set(0, 0, 0); playerModel.visible = true; playerModel.scale.set(1, 1, 1);
+      elfGroup.visible = false; janOrcGroup.visible = false; janCatGroup.visible = false;
+      mayorRunnerGroup.visible = false; gustavRunnerGroup.visible = false; divineShieldGroup.visible = false;
+      chaserGroup.visible = true; chaserGroup.position.set(0, 0, 4.2);
+      runnerWorldGroup.visible = true; castleGateGroup.visible = false; cutsceneGroup.visible = false; cutsceneFade.classList.add('hidden');
+
+      [startScreen, goScreen, shopScreen, victoryScreen, creditsScreen, bossScreen, cutsceneHud, pauseScreen, countdownOverlay].forEach(function (el) { el.classList.add('hidden'); el.classList.remove('flex'); });
+      shopFooterDefault.classList.remove('hidden'); shopFooterVictory.classList.add('hidden');
+      hud.classList.remove('hidden'); hud.classList.add('flex');
+      btnPause.classList.remove('hidden');
+      badgeGustav.classList.toggle('hidden', !shopOwned.gustav);
+      [badgeRogue, badgeJan, badgeMayor, rogueBanner, mayorBanner].forEach(function (el) { el.classList.add('hidden'); });
+      refreshMetaUI();
+    }
+
+    function triggerDeath(reason) {
+      pendingReason = reason || 'Your bottle shattered on the stones.';
+      btnPause.classList.add('hidden');
+      if (shopOwned.gustav) {
+        shopOwned.gustav = false; saveShopOwned(); refreshMetaUI();
+        popupUsedThisRun = false; state = 'resurrecting'; resurrectTimer = 2.0; playerModel.visible = false;
+        gustavRunnerGroup.visible = true;
+        spawnBurst(playerGroup.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xa855f7, 22, true);
+        spawnBurst(playerGroup.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xd97706, 18, true);
+        AudioFX.playWarlock(); return;
+      }
+      state = 'dying'; deathTimer = 1.05; playerModel.visible = false;
+      spawnBurst(playerGroup.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xd97706, 18, false);
+      AudioFX.playShatter();
+    }
+
+    function finalizeGameOver() {
+      state = 'gameover'; AudioFX.startSadMusic();
+      if (Math.floor(score) > bestScore) { bestScore = Math.floor(score); safeSet('jc_best_score', bestScore); }
+      safeSet('jc_banked_gold', bankedGold);
+      shopOwned = { jan: false, mayor: false, gustav: false }; saveShopOwned();
+      hud.classList.add('hidden'); hud.classList.remove('flex');
+      btnPause.classList.add('hidden');
+      document.getElementById('gameover-reason').textContent = pendingReason;
+      document.getElementById('go-score').textContent = Math.floor(score).toLocaleString();
+      document.getElementById('go-coins').textContent = '+' + runCoins + 'g';
+      document.getElementById('go-best').textContent = bestScore.toLocaleString();
+      updateGameOverBottleSVG();
+      goScreen.classList.remove('hidden'); goScreen.classList.add('flex');
+      refreshMetaUI();
+    }
+
+    // ============================================================
+    // 10. CUTSCENE, BREAKOUT BOSS FIGHT & CREDITS
+    // ============================================================
+    function startCutscene() {
+      state = 'cutscene'; AudioFX.stopAllMusic(); cutsceneTimer = 0; dwarfSlamPlayed = false;
+      castleGateGroup.visible = false;
+      cutsceneGroup.remove(csJack); csJack = playerModel.clone(); csJack.position.set(0, 0, 4); cutsceneGroup.add(csJack);
+      runnerWorldGroup.visible = false; cutsceneGroup.visible = true;
+      hud.classList.add('hidden'); hud.classList.remove('flex');
+      btnPause.classList.add('hidden');
+      cutsceneFade.classList.remove('hidden'); cutsceneFade.style.opacity = '0.92';
+      cutsceneHud.classList.remove('hidden'); cutsceneHud.classList.add('flex');
+      const theme = getBossTheme(bossTier);
+      csRobeMat.color.set(theme.robe); csCrown.material.color.set(theme.trim); csEyeMat.color.set(theme.eye);
+      csBoss.position.set(0, 18, -5); csBoss.scale.set(1, 1, 1);
+      cutsceneCaption.textContent = 'The throne room is silent...';
+    }
+
+    function showCreditsAndThenVictory() {
+      state = 'credits';
+      creditsScreen.classList.remove('hidden'); creditsScreen.classList.add('flex');
+      creditsContent.classList.remove('credits-roll'); void creditsContent.offsetWidth; creditsContent.classList.add('credits-roll');
+      AudioFX.startCreditsMusic();
+    }
+
+    function openVictoryAfterBoss() {
+      creditsScreen.classList.add('hidden'); creditsScreen.classList.remove('flex');
+      AudioFX.startVictoryMusic();
+      const theme = getBossTheme(bossTier);
+      const isFinalBoss = (bossTier === 6);
+      if (isFinalBoss) {
+        zazaCoins++; safeSet('jc_zaza_coins', zazaCoins);
+        document.getElementById('victory-reward-label').textContent = 'Zaza Coin';
+        document.getElementById('victory-reward-val').innerHTML = '+1 🍃 (' + zazaCoins + ')';
+      } else {
+        costumeCoins++; safeSet('jc_costume_coins', costumeCoins);
+        document.getElementById('victory-reward-label').textContent = 'Costume Coin';
+        document.getElementById('victory-reward-val').innerHTML = '+1 (<span id="victory-costumes">' + costumeCoins + '</span>)';
+      }
+      document.getElementById('victory-boss-name').textContent = theme.displayName + ' has fallen!';
+      bossTier++;
+      nextBossScore = bossTier < BOSS_SPAWN_SCORES.length ? BOSS_SPAWN_SCORES[bossTier] : Infinity;
+      document.getElementById('victory-next-score').textContent = isFinite(nextBossScore) ? nextBossScore.toLocaleString() : 'MAX';
+      state = 'victory'; victoryScreen.classList.remove('hidden'); victoryScreen.classList.add('flex');
+      initVictoryDance(); refreshMetaUI();
+    }
+
+    function queueNextFallingBricks() {
+      const aliveCandidates = [];
+      for (let i = 0; i < bricks.length; i++) {
+        if (bricks[i].alive && !bricks[i].powerType) aliveCandidates.push(i);
+      }
+      aliveCandidates.sort(function () { return Math.random() - 0.5; });
+      for (let k = 0; k < Math.min(4, aliveCandidates.length); k++) fallingQueue.push(aliveCandidates[k]);
+    }
+
+    function buildBossBricks() {
+      bricks = []; fallingBricks = []; fallingQueue = []; fallingRefillTimer = 0; fallingRefillCount = 0;
+      const w = window.innerWidth, rows = 4, cols = 8, margin = Math.max(24, w * 0.08), gap = 8;
+      const sizeScale = 0.95 * 1.025;
+      const bw = ((w - margin * 2 - gap * (cols - 1)) / cols) * sizeScale, bh = 22 * sizeScale;
+      const startY = bossRect.y + bossRect.h + 24;
+      const theme = getBossTheme(bossTier);
+
+      const eligibleIndices = [];
+      for (let r = 2; r < rows; r++) for (let c = 0; c < cols; c++) eligibleIndices.push(r * cols + c);
+      eligibleIndices.sort(function () { return Math.random() - 0.5; });
+
+      const powerMap = {};
+      const isLastTwoWaves = (bossHp <= 2);
+      const isMiddleWave = (bossWave === Math.max(1, Math.ceil(bossMaxHp / 2)));
+      let slot = 0;
+      const chosenPowers = [];
+      if (isLastTwoWaves || isMiddleWave || Math.random() < 0.06) chosenPowers.push('rainbow');
+      const pool = ['jan', 'mayor', 'gustav'].sort(function () { return Math.random() - 0.5; });
+      pool.forEach(function (pt) {
+        if (chosenPowers.length < 2 || Math.random() < 0.45) {
+          if (chosenPowers.indexOf(pt) === -1) chosenPowers.push(pt);
+        }
+      });
+      while (chosenPowers.length < 2) {
+        const fallback = ['jan', 'mayor', 'gustav'][Math.floor(Math.random() * 3)];
+        if (chosenPowers.indexOf(fallback) === -1) chosenPowers.push(fallback);
+      }
+      chosenPowers.forEach(function (pt) { if (slot < eligibleIndices.length) powerMap[eligibleIndices[slot++]] = pt; });
+
+      const armored = bossTier === 0 ? (bossHp === 1) : (bossHp <= 3);
+      const rowCandidates = [[], [], [], []];
+      let idx = 0;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const pt = powerMap[idx] || null;
+          let col = theme.brick;
+          if (pt === 'jan') col = '#22c55e';
+          else if (pt === 'mayor') col = '#facc15';
+          else if (pt === 'gustav') col = '#a855f7';
+          else if (pt === 'rainbow') col = '#ec4899';
+          bricks.push({
+            x: margin + c * (bw + gap), y: startY + r * (bh + gap), w: bw, h: bh,
+            alive: true, hp: pt ? 1 : (armored ? 2 : 1),
+            color: col, baseColor: col, powerType: pt,
+            spawnDelay: idx * 0.022, spawnProgress: 0, playedClack: false,
+            row: r
+          });
+          if (armored && !pt) rowCandidates[r].push(idx);
+          idx++;
+        }
+      }
+      if (armored) {
+        for (let r = 0; r < rows && fallingQueue.length < 4; r++) {
+          if (rowCandidates[r].length > 0) fallingQueue.push(rowCandidates[r][Math.floor(Math.random() * rowCandidates[r].length)]);
+        }
+        fallingRefillTimer = 6.0;
+      }
+    }
+
+    function maybeTriggerBoardClearEvent() {
+      if (bossTier < 1 || bossHp <= 3 || boardClearEvent) return false;
+      const candidates = [];
+      if (!janEventUsedThisBoss) candidates.push('jan');
+      if (!mayorEventUsedThisBoss) candidates.push('mayor');
+      if (!gustavEventUsedThisBoss) candidates.push('gustav');
+      if (candidates.length === 0) return false;
+      candidates.sort(function () { return Math.random() - 0.5; });
+      let chosen = null;
+      for (let i = 0; i < candidates.length; i++) {
+        if (Math.random() < 0.20) { chosen = candidates[i]; break; }
+      }
+      if (!chosen) return false;
+
+      if (chosen === 'jan') {
+        janEventUsedThisBoss = true;
+        const survivors = [];
+        for (let r = 0; r < 4; r++) {
+          const rowIndices = [];
+          for (let i = 0; i < bricks.length; i++) if (bricks[i].alive && bricks[i].row === r) rowIndices.push(i);
+          if (rowIndices.length > 0) survivors.push(rowIndices[Math.floor(Math.random() * rowIndices.length)]);
+        }
+        boardClearEvent = { variant: 'jan', phase: 'dialogue', timer: 1.8, survivors: survivors, greenBalls: [], catPos: null };
+      } else if (chosen === 'mayor') {
+        mayorEventUsedThisBoss = true;
+        boardClearEvent = { variant: 'mayor', phase: 'dialogue', timer: 1.8, orbR: 8 };
+      } else {
+        gustavEventUsedThisBoss = true;
+        boardClearEvent = { variant: 'gustav', phase: 'dialogue', timer: 1.8, fireDrops: [], fireSpawnAccum: 0, dead: false };
+      }
+      return true;
+    }
+
+    function updateAndDrawBoardClearEvent(dt) {
+      const ev = boardClearEvent;
+      if (!ev) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      const cx = w / 2, cy = bossRect.y + bossRect.h + 70;
+      ev.timer -= dt;
+
+      if (ev.phase === 'dialogue') {
+        const boxPadX = 12;
+        const boxW = w - boxPadX * 2;
+        const boxH = Math.min(92, Math.max(76, h * 0.14));
+        const boxY = Math.round(h * 0.34);
+        bossCtx.save();
+        bossCtx.fillStyle = 'rgba(10, 5, 8, 0.9)';
+        bossCtx.fillRect(boxPadX, boxY, boxW, boxH);
+        const borderCol = ev.variant === 'jan' ? '#22c55e' : (ev.variant === 'mayor' ? '#facc15' : '#a855f7');
+        const nameCol = ev.variant === 'jan' ? '#4ade80' : (ev.variant === 'mayor' ? '#fde047' : '#d8b4fe');
+        const label = ev.variant === 'jan' ? 'Jan Lovec' : (ev.variant === 'mayor' ? 'Raw Mayor' : 'Gustav Hnusak');
+        const quote = ev.variant === 'jan' ? '"Get them, Ryzovar!"' : (ev.variant === 'mayor' ? '"Enough healing, now die!"' : '"INFERNO!!"');
+        bossCtx.strokeStyle = borderCol;
+        bossCtx.lineWidth = 3;
+        bossCtx.strokeRect(boxPadX, boxY, boxW, boxH);
+        const badgeX = boxPadX + 34;
+        const textX = boxPadX + 68;
+        const maxTextW = Math.max(120, boxPadX + boxW - textX - 14);
+        drawBossCompanionBadge(bossCtx, badgeX, boxY + boxH * 0.5, ev.variant);
+        bossCtx.fillStyle = nameCol;
+        bossCtx.font = 'bold ' + Math.max(14, Math.min(18, Math.floor(w * 0.045))) + 'px Cinzel, serif';
+        bossCtx.textAlign = 'left';
+        bossCtx.fillText(label, textX, boxY + boxH * 0.37, maxTextW);
+        bossCtx.fillStyle = '#fef9c3';
+        bossCtx.font = 'bold ' + Math.max(14, Math.min(20, Math.floor(w * 0.048))) + 'px Crimson Pro, serif';
+        bossCtx.fillText(quote, textX, boxY + boxH * 0.72, maxTextW);
+        bossCtx.restore();
+        if (ev.timer <= 0) {
+          if (ev.variant === 'gustav') {
+            ev.phase = 'inferno';
+            ev.timer = 2.0;
+            AudioFX.playWarlock();
+          } else {
+            ev.phase = ev.variant === 'jan' ? 'growth' : 'pause';
+            ev.timer = ev.variant === 'jan' ? 1.5 : 1.0;
+            if (ev.variant === 'jan') {
+              ev.greenBalls = [];
+              for (let r = 0; r < 4; r++) {
+                const rowBrick = bricks.find(function (b) { return b.row === r; });
+                const ry = rowBrick ? (rowBrick.y + rowBrick.h / 2) : (bossRect.y + bossRect.h + 36 + r * 30);
+                ev.greenBalls.push({ x: 18, y: ry, vx: 680, row: r });
+              }
+            }
+          }
+        }
+        return;
+      }
+
+      if (ev.variant === 'gustav') {
+        if (!ev.dead) {
+          drawBossCompanionBadge(bossCtx, paddle.x, paddle.y - 38, 'gustav');
+        }
+        if (ev.phase === 'inferno') {
+          ev.fireSpawnAccum += dt;
+          while (ev.fireSpawnAccum >= 0.06) {
+            ev.fireSpawnAccum -= 0.06;
+            ev.fireDrops.push({
+              x: Math.random() * w,
+              y: -16,
+              vy: 420 + Math.random() * 260,
+              r: 6 + Math.random() * 7
+            });
+          }
+          for (let i = ev.fireDrops.length - 1; i >= 0; i--) {
+            const fd = ev.fireDrops[i];
+            fd.y += fd.vy * dt;
+            bossCtx.fillStyle = i % 2 === 0 ? '#f97316' : '#ef4444';
+            bossCtx.beginPath(); bossCtx.arc(fd.x, fd.y, fd.r, 0, Math.PI * 2); bossCtx.fill();
+            bossCtx.fillStyle = '#fef08a';
+            bossCtx.beginPath(); bossCtx.arc(fd.x, fd.y - fd.r * 0.25, fd.r * 0.45, 0, Math.PI * 2); bossCtx.fill();
+            if (fd.y > h + 20) ev.fireDrops.splice(i, 1);
+          }
+          if (ev.timer <= 0) {
+            ev.phase = 'oom';
+            ev.timer = 1.6;
+            ev.dead = true;
+            AudioFX.playBossChirp(true, true);
+          }
+        } else if (ev.phase === 'oom') {
+          for (let i = ev.fireDrops.length - 1; i >= 0; i--) {
+            const fd = ev.fireDrops[i];
+            fd.y += fd.vy * dt;
+            bossCtx.fillStyle = '#f97316';
+            bossCtx.beginPath(); bossCtx.arc(fd.x, fd.y, fd.r, 0, Math.PI * 2); bossCtx.fill();
+            if (fd.y > h + 20) ev.fireDrops.splice(i, 1);
+          }
+          const oomPadX = 12;
+          const oomW = w - oomPadX * 2;
+          const oomH = Math.min(68, Math.max(54, h * 0.1));
+          const oomY = Math.round(h * 0.36);
+          bossCtx.save();
+          bossCtx.fillStyle = 'rgba(24, 9, 36, 0.92)';
+          bossCtx.fillRect(oomPadX, oomY, oomW, oomH);
+          bossCtx.strokeStyle = '#c084fc';
+          bossCtx.lineWidth = 2.5;
+          bossCtx.strokeRect(oomPadX, oomY, oomW, oomH);
+          bossCtx.fillStyle = '#f3e8ff';
+          bossCtx.font = 'bold ' + Math.max(14, Math.min(24, Math.floor(w * 0.052))) + 'px Cinzel, serif';
+          bossCtx.textAlign = 'center';
+          bossCtx.textBaseline = 'middle';
+          bossCtx.fillText('Gustav Hnusak: "out of mana"', w / 2, oomY + oomH / 2, Math.max(120, oomW - 24));
+          bossCtx.restore();
+          if (ev.timer <= 0) {
+            ev.phase = 'laugh';
+            ev.timer = 1.0;
+            AudioFX.playBossChirp(false, false);
+          }
+        } else if (ev.phase === 'laugh') {
+          drawBossLaugh();
+          if (ev.timer <= 0) {
+            boardClearEvent = null;
+            resetMainBall();
+          }
+        }
+        return;
+      }
+
+      if (ev.variant === 'mayor') {
+        drawBossCompanionBadge(bossCtx, paddle.x, paddle.y - 38, 'mayor');
+        if (ev.phase === 'pause') {
+          if (ev.timer <= 0) { ev.phase = 'spark'; ev.timer = 1.0; }
+        } else if (ev.phase === 'spark') {
+          const r = 6 + (1 - Math.max(0, ev.timer)) * 18;
+          bossCtx.fillStyle = '#fef08a';
+          bossCtx.beginPath(); bossCtx.arc(cx, cy, r, 0, Math.PI * 2); bossCtx.fill();
+          if (ev.timer <= 0) { ev.phase = 'growth'; ev.timer = 2.0; }
+        } else if (ev.phase === 'growth') {
+          const p = 1 - Math.max(0, ev.timer / 2.0);
+          const r = 24 + p * (w * 0.45);
+          bossCtx.fillStyle = 'rgba(250, 204, 21, ' + (0.35 + (1 - p) * 0.5) + ')';
+          bossCtx.beginPath(); bossCtx.arc(cx, cy, r, 0, Math.PI * 2); bossCtx.fill();
+          bossCtx.strokeStyle = '#fef08a'; bossCtx.lineWidth = 4; bossCtx.stroke();
+          if (ev.timer <= 0) {
+            bricks.forEach(function (b) { b.alive = false; });
+            AudioFX.playBombermanBoom();
+            ev.phase = 'cry'; ev.timer = 2.0;
+          }
+        } else if (ev.phase === 'cry') {
+          drawBossTears();
+          if (ev.timer <= 0) { boardClearEvent = null; resetMainBall(); }
+        }
+        return;
+      }
+
+      // Jan Lovec variant
+      drawBossCompanionBadge(bossCtx, paddle.x, paddle.y - 38, 'jan');
+      if (ev.phase === 'growth') {
+        ev.greenBalls.forEach(function (gb) {
+          gb.x += gb.vx * dt;
+          bossCtx.fillStyle = '#4ade80';
+          bossCtx.beginPath(); bossCtx.arc(gb.x, gb.y, 10, 0, Math.PI * 2); bossCtx.fill();
+          bossCtx.strokeStyle = '#ffffff'; bossCtx.lineWidth = 1.5; bossCtx.stroke();
+          for (let i = 0; i < bricks.length; i++) {
+            const br = bricks[i];
+            if (br.alive && br.row === gb.row && ev.survivors.indexOf(i) === -1 && Math.abs(gb.x - (br.x + br.w / 2)) < br.w * 0.6) {
+              br.alive = false;
+              AudioFX.playArrowHit();
+            }
+          }
+        });
+        if (ev.timer <= 0) {
+          AudioFX.playWhistle();
+          ev.phase = 'whistle'; ev.timer = 0.5;
+        }
+      } else if (ev.phase === 'whistle') {
+        if (ev.timer <= 0) {
+          AudioFX.playJaguar();
+          ev.phase = 'cat'; ev.timer = 1.0;
+          bricks.forEach(function (b) { b.alive = false; });
+        }
+      } else if (ev.phase === 'cat') {
+        const p = 1 - Math.max(0, ev.timer);
+        const catX = cx, catY = cy + Math.sin(p * Math.PI) * -28;
+        bossCtx.save();
+        bossCtx.translate(catX, catY);
+        bossCtx.fillStyle = '#09090b';
+        bossCtx.strokeStyle = '#ffffff';
+        bossCtx.lineWidth = 2.5;
+        bossCtx.beginPath(); bossCtx.arc(0, 0, 22, 0, Math.PI * 2); bossCtx.fill(); bossCtx.stroke();
+        // Cat ears
+        bossCtx.beginPath();
+        bossCtx.moveTo(-16, -12); bossCtx.lineTo(-22, -32); bossCtx.lineTo(-4, -20);
+        bossCtx.moveTo(16, -12); bossCtx.lineTo(22, -32); bossCtx.lineTo(4, -20);
+        bossCtx.fill(); bossCtx.stroke();
+        // Nose & whiskers
+        bossCtx.fillStyle = '#f472b6';
+        bossCtx.beginPath(); bossCtx.arc(0, 4, 3.5, 0, Math.PI * 2); bossCtx.fill();
+        bossCtx.strokeStyle = '#ffffff'; bossCtx.lineWidth = 1.5;
+        bossCtx.beginPath();
+        bossCtx.moveTo(-8, 4); bossCtx.lineTo(-24, 0);
+        bossCtx.moveTo(-8, 7); bossCtx.lineTo(-24, 10);
+        bossCtx.moveTo(8, 4); bossCtx.lineTo(24, 0);
+        bossCtx.moveTo(8, 7); bossCtx.lineTo(24, 10);
+        bossCtx.stroke();
+        bossCtx.restore();
+        if (ev.timer <= 0) { ev.phase = 'cry'; ev.timer = 2.0; }
+      } else if (ev.phase === 'cry') {
+        drawBossTears();
+        if (ev.timer <= 0) { boardClearEvent = null; resetMainBall(); }
+      }
+    }
+
+    function drawBossTears() {
+      const bx = bossRect.x, by = bossRect.y, bw = bossRect.w;
+      const t = performance.now() * 0.01;
+      bossCtx.fillStyle = '#38bdf8';
+      [0.41, 0.59].forEach(function (rx) {
+        const tx = bx + bw * rx;
+        for (let k = 0; k < 3; k++) {
+          const ty = by + 26 + ((t * 18 + k * 14) % 42);
+          bossCtx.beginPath(); bossCtx.arc(tx, ty, 3.5, 0, Math.PI * 2); bossCtx.fill();
+        }
+      });
+    }
+
+    function drawBossLaugh() {
+      const bx = bossRect.x, by = bossRect.y, bw = bossRect.w;
+      const t = performance.now() * 0.018;
+      const bounce = Math.abs(Math.sin(t)) * 5;
+      bossCtx.save();
+      bossCtx.fillStyle = '#fef08a';
+      bossCtx.beginPath();
+      bossCtx.ellipse(bx + bw * 0.5, by + 35 - bounce, 14, 8, 0, 0, Math.PI * 2);
+      bossCtx.fill();
+      bossCtx.strokeStyle = '#7f1d1d';
+      bossCtx.lineWidth = 2;
+      bossCtx.stroke();
+      bossCtx.restore();
+    }
+
+    function resetMainBall() {
+      const br = 9.6 * 0.95 * 1.025;
+      balls = [{ x: paddle.x, y: paddle.y - 18, vx: (Math.random() < 0.5 ? -1 : 1) * 240, vy: -320, r: br, extra: false, life: 99999 }];
+    }
+
+    function updateBossHUD() {
+      const theme = getBossTheme(bossTier);
+      document.getElementById('boss-name-label').textContent = theme.displayName;
+      document.getElementById('boss-hp-text').textContent = bossHp + ' / ' + bossMaxHp;
+      document.getElementById('boss-hp-fill').style.width = Math.max(0, (bossHp / bossMaxHp) * 100) + '%';
+      document.getElementById('player-hp-text').textContent = playerBossHp + ' / 15';
+      document.getElementById('player-hp-fill').style.width = Math.max(0, (playerBossHp / 15) * 100) + '%';
+      const pill = document.getElementById('boss-queued-pill');
+      if (queuedPower) { pill.classList.remove('hidden'); pill.textContent = queuedPower === 'jan' ? 'Next bounce: Jan Lovec' : 'Next bounce: Raw Mayor'; }
+      else pill.classList.add('hidden');
+      const bossGustavReadyBadge = document.getElementById('boss-badge-gustav-ready');
+      if (bossGustavReadyBadge) bossGustavReadyBadge.classList.toggle('hidden', !shopOwned.gustav);
+      document.getElementById('boss-badge-jan').classList.toggle('hidden', bossJanTimer <= 0);
+      if (bossJanTimer > 0) document.getElementById('boss-badge-jan-time').textContent = Math.max(0, Math.ceil(bossJanTimer)) + 's';
+      document.getElementById('boss-badge-mayor').classList.toggle('hidden', bossMayorTimer <= 0);
+      if (bossMayorTimer > 0) document.getElementById('boss-badge-mayor-time').textContent = Math.max(0, Math.ceil(bossMayorTimer)) + 's';
+      document.getElementById('boss-badge-gustav').classList.toggle('hidden', bossGustavTimer <= 0);
+      if (bossGustavTimer > 0) document.getElementById('boss-badge-gustav-time').textContent = Math.max(0, Math.ceil(bossGustavTimer)) + 's';
+    }
+
+    function showBossCutin(type) {
+      if (cutinHideTimer) clearTimeout(cutinHideTimer);
+      if (type === 'jan') {
+        bossCutinName.textContent = 'Jan Lovec'; bossCutinSkill.textContent = 'Multishot! 3 green balls until lost';
+        bossCutinSvg.innerHTML = '<svg viewBox="0 0 64 64"><circle cx="28" cy="30" r="15" fill="#22c55e"/><path d="M44 14 Q58 32 44 50" stroke="#facc15" stroke-width="4" fill="none"/><circle cx="50" cy="42" r="8" fill="#111"/></svg>';
+      } else if (type === 'mayor') {
+        bossCutinName.textContent = 'Raw Mayor'; bossCutinSkill.textContent = 'Hammer Slam! Pulsating AoE ball for 6s';
+        bossCutinSvg.innerHTML = '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#eab308"/><circle cx="32" cy="24" r="12" fill="#9ca3af"/><rect x="14" y="38" width="36" height="16" fill="#78350f"/></svg>';
+      } else if (type === 'rainbow') {
+        bossCutinName.textContent = 'FEVER MODE!'; bossCutinSkill.textContent = 'All power-ups unleashed for 6s!';
+        bossCutinSvg.innerHTML = '<svg viewBox="0 0 64 64"><defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff0080"/><stop offset="50%" stop-color="#facc15"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><rect width="64" height="64" fill="url(#rb)"/></svg>';
+      } else {
+        bossCutinName.textContent = 'Gustav Hnusak'; bossCutinSkill.textContent = 'Arcane Growth! Long purple paddle for 8s';
+        bossCutinSvg.innerHTML = '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#3b0764"/><circle cx="32" cy="28" r="12" fill="#9ca3af"/><circle cx="32" cy="36" r="18" stroke="#c084fc" stroke-width="4" fill="none"/></svg>';
+      }
+      bossCutin.classList.remove('hidden'); bossCutin.classList.add('flex');
+      cutinHideTimer = setTimeout(function () { bossCutin.classList.add('hidden'); bossCutin.classList.remove('flex'); }, 1350);
+    }
+
+    function activateBossPower(type) {
+      if (type === 'rainbow') {
+        if (bossTier === 6 && bossHp === 1) { startFinalBeamCutscene(); return; }
+        showBossCutin('rainbow'); bossJanTimer = 6.0; bossMayorTimer = 6.0; bossGustavTimer = Math.max(bossGustavTimer, 6.0); feverTimer = 6.0;
+        const base = balls[0];
+        if (base) {
+          balls.push({ x: base.x, y: base.y, vx: base.vx - 150, vy: base.vy, r: base.r, extra: true, life: 99999 });
+          balls.push({ x: base.x, y: base.y, vx: base.vx + 150, vy: base.vy, r: base.r, extra: true, life: 99999 });
+        }
+        AudioFX.startBossMusic(true, bossTier === 0 ? (bossHp === 1) : (bossHp <= 3), bossTier === 6); updateBossHUD(); return;
+      }
+      showBossCutin(type);
+      if (type === 'jan') {
+        bossJanTimer = Math.max(bossJanTimer, 6.0);
+        const base = balls[0];
+        if (base) {
+          balls.push({ x: base.x, y: base.y, vx: base.vx - 140, vy: base.vy, r: base.r, extra: true, life: 99999 });
+          balls.push({ x: base.x, y: base.y, vx: base.vx + 140, vy: base.vy, r: base.r, extra: true, life: 99999 });
+        }
+      } else if (type === 'mayor') { bossMayorTimer = Math.max(bossMayorTimer, 6.0); AudioFX.playHeavenlyAaa(); }
+      else if (type === 'gustav') { bossGustavTimer = Math.max(bossGustavTimer, 8.0); AudioFX.playWarlock(); }
+      updateBossHUD();
+      if (feverTimer <= 0) AudioFX.startBossMusic(false, bossAngryMusicActive, bossTier === 6);
+    }
+
+    function handleBossPlayerFatalHit(theme, reasonText) {
+      if (shopOwned.gustav) {
+        shopOwned.gustav = false; saveShopOwned(); refreshMetaUI();
+        playerBossHp = 8; bossResurrectTimer = 2.0; fallingBricks = []; balls = [];
+        AudioFX.playWarlock(); updateBossHUD(); return;
+      }
+      bossScreen.classList.add('hidden'); bossScreen.classList.remove('flex');
+      pendingReason = reasonText || ('Defeated by ' + theme.displayName + '!');
+      finalizeGameOver();
+    }
+
+    const finalCutsceneGroup = new THREE.Group(); finalCutsceneGroup.visible = false; scene.add(finalCutsceneGroup);
+    const fcFloor = new THREE.Mesh(new THREE.PlaneGeometry(36, 40), new THREE.MeshStandardMaterial({ color: 0x2a201f, roughness: 0.9 }));
+    fcFloor.rotation.x = -Math.PI / 2; finalCutsceneGroup.add(fcFloor);
+    const fcBack = new THREE.Mesh(new THREE.BoxGeometry(36, 20, 2), new THREE.MeshStandardMaterial({ color: 0x3b2a2a, roughness: 0.9 }));
+    fcBack.position.set(0, 10, -14); finalCutsceneGroup.add(fcBack);
+    let fcJack = null, fcJan = null, fcMayor = null, fcGustav = null, fcKing = null, fcBeam = null;
+
+    function startFinalBeamCutscene() {
+      state = 'finalBeamCutscene'; finalBeamCutsceneTimer = 0;
+      bossScreen.classList.add('hidden'); bossScreen.classList.remove('flex');
+      cutsceneGroup.visible = false; runnerWorldGroup.visible = false; finalCutsceneGroup.visible = true;
+      cutsceneFade.classList.add('hidden'); cutsceneHud.classList.remove('hidden'); cutsceneHud.classList.add('flex');
+      cutsceneCaption.textContent = 'The boys unite against the Zaza King!';
+      [fcJack, fcJan, fcMayor, fcGustav, fcKing, fcBeam].forEach(function (m) { if (m) finalCutsceneGroup.remove(m); });
+      fcJack = playerModel.clone(); fcJack.position.set(0, 0, 5.2); finalCutsceneGroup.add(fcJack);
+      fcJan = createJanOrcMesh(); fcJan.position.set(2.2, 0, 4.6); finalCutsceneGroup.add(fcJan);
+      fcMayor = createRawMayorMesh(); fcMayor.position.set(-2.2, 0, 4.6); finalCutsceneGroup.add(fcMayor);
+      fcGustav = createGustavMesh(); fcGustav.position.set(0, 0.35, 6.7); finalCutsceneGroup.add(fcGustav);
+      fcKing = csBoss.clone(); fcKing.position.set(0, 0, -5.5); finalCutsceneGroup.add(fcKing);
+      const beamGeo = new THREE.CylinderGeometry(0.9, 1.35, 11.5, 16, 1, true);
+      fcBeam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
+      fcBeam.rotation.x = Math.PI / 2; fcBeam.position.set(0, 2.2, -0.2); fcBeam.scale.set(0.01, 1, 0.01);
+      finalCutsceneGroup.add(fcBeam);
+      AudioFX.playHeavenlyAaa();
+    }
+
+    function drawBossCompanionBadge(ctx, x, y, type) {
+      ctx.save(); ctx.translate(x, y);
+      if (type === 'jan') {
+        ctx.fillStyle = '#451a03'; ctx.fillRect(-7, 2, 14, 13);
+        ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(0, -4, 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#14532d'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-6, -5); ctx.lineTo(-13, -10); ctx.lineTo(-5, -9); ctx.moveTo(6, -5); ctx.lineTo(13, -10); ctx.lineTo(5, -9); ctx.fill();
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(-2.6, -5, 1.4, 0, Math.PI * 2); ctx.arc(2.6, -5, 1.4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(7, 4, 7, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+      } else if (type === 'mayor') {
+        ctx.fillStyle = '#eab308'; ctx.beginPath(); ctx.moveTo(-9, 15); ctx.lineTo(-7, 2); ctx.lineTo(7, 2); ctx.lineTo(9, 15); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#9ca3af'; ctx.beginPath(); ctx.arc(0, -4, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#14b8a6'; ctx.beginPath(); ctx.moveTo(-8, -2); ctx.quadraticCurveTo(0, -16, 8, -2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(-2.4, -4, 1.3, 0, Math.PI * 2); ctx.arc(2.4, -4, 1.3, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = '#4c1d95'; ctx.beginPath(); ctx.moveTo(-8, 15); ctx.lineTo(-5, 1); ctx.lineTo(5, 1); ctx.lineTo(8, 15); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#9ca3af'; ctx.beginPath(); ctx.arc(0, -4, 6.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.arc(-2.3, -4, 1.4, 0, Math.PI * 2); ctx.arc(2.3, -4, 1.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function startBossFight() {
+      const w = window.innerWidth, h = window.innerHeight;
+      state = 'boss';
+      cutsceneGroup.visible = false;
+      cutsceneFade.classList.add('hidden');
+      cutsceneFade.style.opacity = '0';
+      camera.position.set(0, 6.2, 11.2);
+      camera.lookAt(0, 1.6, -10);
+      csBoss.scale.set(1, 1, 1);
+      cutsceneHud.classList.add('hidden'); cutsceneHud.classList.remove('flex');
+      hud.classList.add('hidden'); hud.classList.remove('flex');
+      btnPause.classList.add('hidden');
+      bossScreen.classList.remove('hidden'); bossScreen.classList.add('flex');
+
+      bossMaxHp = (bossTier === 6) ? 67 : (6 + bossTier * 2);
+      bossHp = bossMaxHp;
+      bossWave = 1; playerBossHp = 15; bossHitFlash = 0; playerHurtTimer = 0;
+      bossTauntTimer = 15.0; feverTimer = 0; bossAngryMusicActive = false; bossResurrectTimer = 0;
+      bossJanTimer = 0; bossMayorTimer = 0; bossGustavTimer = 0; queuedPower = null;
+      bossShockwaves = []; bossEmbers = []; bossDeathTimer = 0; bossDeathPieces = [];
+      waitingForBricks = true;
+      janEventUsedThisBoss = false; mayorEventUsedThisBoss = false; gustavEventUsedThisBoss = false; boardClearEvent = null;
+
+      bossRect = { x: w / 2 - 80, y: 112, w: 160, h: 66 };
+      paddle = { x: w / 2, y: Math.max(320, h - 106), w: Math.min(130, w * 0.22), h: 22 };
+
+      buildBossBricks(); balls = [];
+      updateBossHUD();
+      AudioFX.startBossMusic(false, false, bossTier === 6);
+    }
+
+    const victoryCanvas = document.getElementById('victory-canvas');
+    let vRenderer = null, vScene = null, vCam = null, vBottle = null;
+    let vJan = null, vMayor = null, vGustav = null, vStompKing = null;
+    function initVictoryDance() {
+      victoryDanceTimer = 0;
+      if (!vRenderer && victoryCanvas) {
+        vRenderer = new THREE.WebGLRenderer({ canvas: victoryCanvas, antialias: true, alpha: true });
+        vRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        vScene = new THREE.Scene();
+        vCam = new THREE.PerspectiveCamera(45, 2, 0.1, 50); vCam.position.set(0, 1.85, 5.8); vCam.lookAt(0, 1.15, 0);
+        vScene.add(new THREE.AmbientLight(0xffffff, 0.95));
+        const vl = new THREE.DirectionalLight(0xffefc2, 1.3); vl.position.set(3, 5, 4); vScene.add(vl);
+      }
+      if (!vRenderer) return;
+      const vw = victoryCanvas.clientWidth || 360, vh = victoryCanvas.clientHeight || 190;
+      vRenderer.setSize(vw, vh, false); vCam.aspect = vw / vh; vCam.updateProjectionMatrix();
+      if (vBottle) vScene.remove(vBottle);
+      if (vJan) vScene.remove(vJan);
+      if (vMayor) vScene.remove(vMayor);
+      if (vGustav) vScene.remove(vGustav);
+      if (vStompKing) { vScene.remove(vStompKing); vStompKing = null; }
+
+      vBottle = playerModel.clone(); vBottle.scale.set(0.95, 0.95, 0.95); vBottle.position.set(0, 0, 0);
+      const faceThemes = {
+        classic: { eye: 0xffffff, pupil: 0x09090b, brow: 0xfef08a, smirk: 0xfef08a },
+        orc:     { eye: 0xfef08a, pupil: 0x14532d, brow: 0x86efac, smirk: 0xfefce8 },
+        undead:  { eye: 0x5eead4, pupil: 0x0f172a, brow: 0x99f6e4, smirk: 0x5eead4 },
+        elf:     { eye: 0xe0f2fe, pupil: 0x0284c7, brow: 0x7dd3fc, smirk: 0xbae6fd },
+        emperor: { eye: 0xfef08a, pupil: 0xdc2626, brow: 0xf5c34b, smirk: 0xf5c34b },
+        zaza:    { eye: 0xfef08a, pupil: 0x16a34a, brow: 0x4ade80, smirk: 0x4ade80 },
+        golden:  { eye: 0xffffff, pupil: 0xb45309, brow: 0xfef08a, smirk: 0xfef08a }
+      };
+      const ft = faceThemes[equippedSkin] || faceThemes.classic;
+      const eyeMat = new THREE.MeshBasicMaterial({ color: ft.eye });
+      const pupilMat = new THREE.MeshBasicMaterial({ color: ft.pupil });
+      const browMat = new THREE.MeshBasicMaterial({ color: ft.brow });
+      const smirkMat = new THREE.MeshBasicMaterial({ color: ft.smirk });
+      [-0.24, 0.24].forEach(function (ex) {
+        const ew = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), eyeMat); ew.position.set(ex, 1.48, 0.45); vBottle.add(ew);
+        const ep = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), pupilMat); ep.position.set(ex + 0.02, 1.49, 0.54); vBottle.add(ep);
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.045, 0.04), browMat); brow.position.set(ex, 1.66, 0.48); brow.rotation.z = ex < 0 ? 0.22 : -0.12; vBottle.add(brow);
+      });
+      const smirk = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.032, 6, 12, Math.PI * 0.85), smirkMat);
+      smirk.position.set(0.03, 1.24, 0.46); smirk.rotation.z = Math.PI + 0.18; vBottle.add(smirk);
+      vScene.add(vBottle);
+
+      vJan = createJanOrcMesh(); vJan.scale.set(0.85, 0.85, 0.85); vJan.position.set(5.2, 0, -0.35); vJan.visible = false; vScene.add(vJan);
+      vMayor = createRawMayorMesh(); vMayor.scale.set(0.85, 0.85, 0.85); vMayor.position.set(-5.2, 0, -0.35); vMayor.visible = false; vScene.add(vMayor);
+      vGustav = createGustavMesh(); vGustav.scale.set(0.75, 0.75, 0.75); vGustav.position.set(0, -1.8, 1.35); vGustav.visible = false; vScene.add(vGustav);
+
+      if (finalVictoryStomp) {
+        vStompKing = csBoss.clone(); vStompKing.scale.set(0.32, 0.16, 0.32); vStompKing.rotation.x = -Math.PI / 2; vStompKing.position.set(0, 0.18, 0.15); vScene.add(vStompKing);
+        vJan.position.set(1.5, 0.35, -0.1); vJan.visible = true;
+        vMayor.position.set(-1.5, 0.35, -0.1); vMayor.visible = true;
+        vGustav.position.set(0, 0.35, 1.25); vGustav.visible = true;
+      }
+    }
+
+    function updateAndDrawVictoryDance(dt) {
+      if (!vRenderer || !vBottle) return;
+      victoryDanceTimer += dt;
+      if (finalVictoryStomp && vStompKing) {
+        vBottle.position.set(0, 0.4 + Math.abs(Math.sin(victoryDanceTimer * 14)) * 0.55, 0);
+        vBottle.rotation.set(0, Math.sin(victoryDanceTimer * 3) * 0.2, Math.sin(victoryDanceTimer * 14) * 0.12);
+        vStompKing.scale.y = 0.14 + Math.sin(victoryDanceTimer * 28) * 0.02;
+        vRenderer.render(vScene, vCam); return;
+      }
+      if (victoryDanceTimer < 3.6) {
+        vBottle.position.y = Math.abs(Math.sin(victoryDanceTimer * 7.5)) * 0.55;
+        vBottle.rotation.y = victoryDanceTimer * 7.2;
+        vBottle.rotation.z = Math.sin(victoryDanceTimer * 6.0) * 0.55;
+      } else {
+        vBottle.position.y += (0.85 - vBottle.position.y) * Math.min(1, dt * 6);
+        vBottle.rotation.y += (0.18 - vBottle.rotation.y) * Math.min(1, dt * 6);
+        if (vJan && vMayor && vGustav) {
+          vJan.visible = true; vMayor.visible = true; vGustav.visible = true;
+          vJan.position.x += (1.75 - vJan.position.x) * Math.min(1, dt * 4.5);
+          vMayor.position.x += (-1.75 - vMayor.position.x) * Math.min(1, dt * 4.5);
+          vGustav.position.y += (-0.35 - vGustav.position.y) * Math.min(1, dt * 4.5);
+        }
+      }
+      vRenderer.render(vScene, vCam);
+    }
+
+    function updateAndDrawBoss(dt) {
+      const w = window.innerWidth, h = window.innerHeight, now = performance.now();
+      const theme = getBossTheme(bossTier);
+      bossCtx.fillStyle = feverTimer > 0 ? 'hsl(' + ((now * 0.2) % 360) + ', 45%, 10%)' : '#18080b';
+      bossCtx.fillRect(0, 0, w, h);
+
+      if (bossDeathTimer > 0) {
+        bossDeathTimer -= dt;
+        const slowDt = dt * 0.28;
+        bossDeathPieces.forEach(function (p) {
+          p.vy += 260 * slowDt; p.x += p.vx * slowDt; p.y += p.vy * slowDt; p.rot += p.vrot * slowDt;
+          bossCtx.save(); bossCtx.translate(p.x, p.y); bossCtx.rotate(p.rot);
+          bossCtx.fillStyle = p.color; bossCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          bossCtx.strokeStyle = theme.trim; bossCtx.lineWidth = 2; bossCtx.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          bossCtx.restore();
+        });
+        if (bossDeathTimer <= 0) {
+          bossScreen.classList.add('hidden'); bossScreen.classList.remove('flex');
+          if (bossTier === 6) showCreditsAndThenVictory(); else openVictoryAfterBoss();
+        }
+        return;
+      }
+
+      if (bossResurrectTimer > 0) {
+        bossResurrectTimer -= dt;
+        const px = paddle.x - paddle.w / 2, py = paddle.y - paddle.h / 2;
+        bossCtx.fillStyle = getSkinPaddleColor();
+        bossCtx.fillRect(px, py, paddle.w, paddle.h);
+        bossCtx.strokeStyle = '#fde68a'; bossCtx.lineWidth = 2; bossCtx.strokeRect(px, py, paddle.w, paddle.h);
+        drawBossCompanionBadge(bossCtx, paddle.x, paddle.y - 38, 'gustav');
+        const pulseR = 14 + Math.sin(now * 0.015) * 6;
+        bossCtx.strokeStyle = '#c084fc'; bossCtx.lineWidth = 3;
+        bossCtx.beginPath(); bossCtx.arc(paddle.x, paddle.y - 12, pulseR, 0, Math.PI * 2); bossCtx.stroke();
+        bossCtx.fillStyle = '#f3e8ff';
+        bossCtx.font = 'bold 22px Cinzel, serif';
+        bossCtx.textAlign = 'center';
+        bossCtx.fillText('Gustav Hnusak resurrects Jackyy!', w / 2, h * 0.48);
+        if (bossResurrectTimer <= 0) {
+          resetMainBall();
+        }
+        return;
+      }
+
+      if (keysDown['ArrowLeft'] || keysDown['KeyA']) paddle.x -= 520 * dt;
+      if (keysDown['ArrowRight'] || keysDown['KeyD']) paddle.x += 520 * dt;
+      const targetW = bossGustavTimer > 0 ? Math.min(260, w * 0.44) : Math.min(130, w * 0.22);
+      paddle.w += (targetW - paddle.w) * Math.min(1, dt * 8);
+      paddle.x = Math.max(paddle.w / 2 + 8, Math.min(w - paddle.w / 2 - 8, paddle.x));
+
+      if (bossJanTimer > 0) bossJanTimer -= dt;
+      if (bossMayorTimer > 0) bossMayorTimer -= dt;
+      if (bossGustavTimer > 0) bossGustavTimer -= dt;
+      if (feverTimer > 0) { feverTimer -= dt; if (feverTimer <= 0) AudioFX.startBossMusic(false, bossTier === 0 ? (bossHp === 1) : (bossHp <= 3), bossTier === 6); }
+      if (bossHitFlash > 0) bossHitFlash -= dt;
+      if (playerHurtTimer > 0) playerHurtTimer = Math.max(0, playerHurtTimer - dt);
+
+      if (!boardClearEvent) {
+        bossTauntTimer -= dt;
+        if (bossTauntTimer <= 0) {
+          bossTauntTimer = 15.0;
+          if (Math.random() < 0.5) speakBossTaunt(BOSS_TAUNTS[Math.floor(Math.random() * BOSS_TAUNTS.length)]);
+        }
+      }
+      updateBossHUD();
+
+      const angry = bossTier === 0 ? (bossHp === 1) : (bossHp <= 3);
+      if (angry && !bossAngryMusicActive) {
+        bossAngryMusicActive = true;
+        if (feverTimer <= 0) AudioFX.startBossMusic(false, true, bossTier === 6);
+      }
+      const angryShakeX = angry ? (Math.random() - 0.5) * 6 : 0;
+      const angryStompY = angry ? Math.abs(Math.sin(now * 0.016)) * 5 : 0;
+      bossRect.x = w / 2 - bossRect.w / 2 + Math.sin(now * (angry ? 0.0028 : 0.0018)) * Math.min(140, w * 0.2) + angryShakeX;
+
+      const bx = bossRect.x, by = bossRect.y - angryStompY, bw = bossRect.w, bh = bossRect.h;
+      bossCtx.fillStyle = bossHitFlash > 0 ? '#ffffff' : theme.robe;
+      bossCtx.fillRect(bx, by + 18, bw, bh - 18);
+      bossCtx.fillStyle = bossHitFlash > 0 ? '#ffffff' : '#1f2937';
+      bossCtx.fillRect(bx - 12, by + 20, 26, 26); bossCtx.fillRect(bx + bw - 14, by + 20, 26, 26);
+      bossCtx.fillRect(bx + bw * 0.28, by, bw * 0.44, 28);
+      bossCtx.fillStyle = angry ? '#ef4444' : theme.eye;
+      bossCtx.beginPath(); bossCtx.arc(bx + bw * 0.41, by + 22, angry ? 7 : 6, 0, Math.PI * 2); bossCtx.arc(bx + bw * 0.59, by + 22, angry ? 7 : 6, 0, Math.PI * 2); bossCtx.fill();
+      bossCtx.strokeStyle = angry ? '#ef4444' : theme.trim; bossCtx.lineWidth = angry ? 3 : 2; bossCtx.strokeRect(bx, by + 18, bw, bh - 18);
+      if (boardClearEvent && boardClearEvent.phase === 'cry') {
+        drawBossLaugh();
+      }
+
+      let allBricksBuilt = true;
+      bricks.forEach(function (br) {
+        if (!br.alive) return;
+        if (br.spawnDelay > 0) { br.spawnDelay -= dt; allBricksBuilt = false; return; }
+        if (br.spawnProgress < 1) {
+          if (!br.playedClack) { br.playedClack = true; AudioFX.playBrickLay(); }
+          br.spawnProgress = Math.min(1, br.spawnProgress + dt * 6.5);
+          if (br.spawnProgress < 1) allBricksBuilt = false;
+        }
+        const sc = 0.2 + 0.8 * br.spawnProgress, dropY = (1 - br.spawnProgress) * -18;
+        const dw = br.w * sc, dh = br.h * sc, dx = br.x + (br.w - dw) / 2, dy = br.y + (br.h - dh) / 2 + dropY;
+        bossCtx.fillStyle = br.powerType === 'rainbow' ? 'hsl(' + ((now * 0.35 + br.x) % 360) + ', 95%, 56%)' : br.color;
+        bossCtx.fillRect(dx, dy, dw, dh);
+        bossCtx.strokeStyle = br.powerType ? '#fef08a' : '#261e1c'; bossCtx.lineWidth = br.powerType ? 2 : 1; bossCtx.strokeRect(dx, dy, dw, dh);
+      });
+
+      if (waitingForBricks && allBricksBuilt) {
+        waitingForBricks = false;
+        if (!maybeTriggerBoardClearEvent()) resetMainBall();
+      }
+
+      if (boardClearEvent) {
+        updateAndDrawBoardClearEvent(dt);
+        // Draw paddle cleanly without shake
+        const px = paddle.x - paddle.w / 2, py = paddle.y - paddle.h / 2;
+        bossCtx.fillStyle = bossGustavTimer > 0 ? '#9333ea' : getSkinPaddleColor();
+        bossCtx.fillRect(px, py, paddle.w, paddle.h);
+        bossCtx.strokeStyle = bossGustavTimer > 0 ? '#e9d5ff' : '#fde68a'; bossCtx.lineWidth = 2; bossCtx.strokeRect(px, py, paddle.w, paddle.h);
+        return;
+      }
+
+      if (!waitingForBricks && angry) {
+        if (fallingBricks.length === 0 && fallingQueue.length > 0) {
+          while (fallingQueue.length > 0) {
+            const bIdx = fallingQueue.shift(), br = bricks[bIdx];
+            if (br && br.alive) { br.alive = false; fallingBricks.push({ x: br.x, y: br.y, w: br.w, h: br.h, vy: 216, color: br.color }); break; }
+          }
+        } else if (fallingBricks.length === 0 && fallingQueue.length === 0) {
+          fallingRefillTimer -= dt;
+          if (fallingRefillTimer <= 0) { queueNextFallingBricks(); fallingRefillCount++; fallingRefillTimer = 6.0; }
+        }
+      }
+
+      for (let i = fallingBricks.length - 1; i >= 0; i--) {
+        const fb = fallingBricks[i]; fb.vy += 336 * dt; fb.y += fb.vy * dt;
+        bossCtx.fillStyle = fb.color; bossCtx.fillRect(fb.x, fb.y, fb.w, fb.h);
+        bossCtx.strokeStyle = '#ef4444'; bossCtx.lineWidth = 2; bossCtx.strokeRect(fb.x, fb.y, fb.w, fb.h);
+        if (fb.y + fb.h >= paddle.y - paddle.h / 2 && fb.y <= paddle.y + paddle.h / 2 && fb.x + fb.w >= paddle.x - paddle.w / 2 && fb.x <= paddle.x + paddle.w / 2) {
+          fallingBricks.splice(i, 1); playerBossHp--; playerHurtTimer = 1.0; AudioFX.playHurt();
+          dangerOverlay.classList.add('hurt-flash'); setTimeout(function () { dangerOverlay.classList.remove('hurt-flash'); }, 1000);
+          updateBossHUD();
+          if (playerBossHp <= 0) { handleBossPlayerFatalHit(theme, 'Crushed by a falling brick from ' + theme.displayName + '!'); return; }
+          continue;
+        }
+        if (fb.y > h) fallingBricks.splice(i, 1);
+      }
+
+      for (let i = bossShockwaves.length - 1; i >= 0; i--) {
+        const s = bossShockwaves[i]; s.r += 220 * dt; s.life -= dt;
+        bossCtx.strokeStyle = 'rgba(250, 204, 21, ' + Math.max(0, s.life * 2.5) + ')'; bossCtx.lineWidth = 4;
+        bossCtx.beginPath(); bossCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); bossCtx.stroke();
+        if (s.life <= 0) bossShockwaves.splice(i, 1);
+      }
+
+      // Draw paddle (flashes red 3 times quickly when taking damage)
+      const px = paddle.x - paddle.w / 2, py = paddle.y - paddle.h / 2;
+      const isPaddleHurtFlash = playerHurtTimer > 0 && Math.floor((1.0 - playerHurtTimer) * 6) % 2 === 0;
+      bossCtx.fillStyle = isPaddleHurtFlash ? '#ef4444' : (bossGustavTimer > 0 ? '#9333ea' : getSkinPaddleColor());
+      bossCtx.fillRect(px, py, paddle.w, paddle.h);
+      bossCtx.strokeStyle = bossGustavTimer > 0 ? '#e9d5ff' : '#fde68a'; bossCtx.lineWidth = 2; bossCtx.strokeRect(px, py, paddle.w, paddle.h);
+
+      const lblW = paddle.h - 4, lblH = Math.min(68, paddle.w * 0.52);
+      bossCtx.save(); bossCtx.translate(px + paddle.w / 2, py + paddle.h / 2); bossCtx.rotate(-Math.PI / 2);
+      bossCtx.fillStyle = '#0d0d0d'; bossCtx.fillRect(-lblW / 2, -lblH / 2, lblW, lblH);
+      bossCtx.strokeStyle = '#d4af37'; bossCtx.lineWidth = 1.5; bossCtx.strokeRect(-lblW / 2, -lblH / 2, lblW, lblH);
+      bossCtx.fillStyle = '#f8fafc'; bossCtx.font = 'bold 9px Cinzel, Georgia, serif'; bossCtx.textAlign = 'center'; bossCtx.textBaseline = 'middle';
+      bossCtx.fillText('JACKYY', 0, 0.5); bossCtx.restore();
+
+      if (feverTimer > 0) {
+        const orbitR = paddle.w * 0.55 + 26;
+        const baseAngle = now * 0.00216;
+        ['gustav', 'jan', 'mayor'].forEach(function (member, idx) {
+          const angle = baseAngle + idx * (Math.PI * 2 / 3);
+          const ox = paddle.x + Math.cos(angle) * orbitR;
+          const oy = paddle.y + Math.sin(angle) * (orbitR * 0.42);
+          drawBossCompanionBadge(bossCtx, ox, oy, member);
+        });
+      }
+
+      for (let i = balls.length - 1; i >= 0; i--) {
+        const b = balls[i];
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx); }
+        if (b.x + b.r > w) { b.x = w - b.r; b.vx = -Math.abs(b.vx); }
+        if (b.y - b.r < 0) { b.y = b.r; b.vy = Math.abs(b.vy); }
+
+        if (b.vy > 0 && b.y + b.r >= paddle.y - paddle.h / 2 && b.y - b.r <= paddle.y + paddle.h / 2 && b.x >= paddle.x - paddle.w / 2 && b.x <= paddle.x + paddle.w / 2) {
+          b.vy = -Math.abs(b.vy); b.vx = ((b.x - paddle.x) / (paddle.w / 2)) * 320;
+          if (bossJanTimer > 0) AudioFX.playArrowHit();
+          if (queuedPower) { const p = queuedPower; queuedPower = null; updateBossHUD(); activateBossPower(p); }
+        }
+
+        for (let j = 0; j < bricks.length; j++) {
+          const br = bricks[j];
+          if (!br.alive) continue;
+          if (b.x + b.r > br.x && b.x - b.r < br.x + br.w && b.y + b.r > br.y && b.y - b.r < br.y + br.h) {
+            b.vy = -b.vy;
+            if (bossMayorTimer > 0) {
+              AudioFX.playBombermanBoom();
+              const cx = br.x + br.w / 2, cy = br.y + br.h / 2;
+              bossShockwaves.push({ x: cx, y: cy, r: 12, life: 0.35 });
+              bricks.forEach(function (nb) {
+                if (nb !== br && nb.alive && Math.hypot(nb.x + nb.w / 2 - cx, nb.y + nb.h / 2 - cy) < br.w * 1.45) {
+                  nb.hp--;
+                  if (nb.hp <= 0) {
+                    nb.alive = false;
+                    if (nb.powerType === 'rainbow') activateBossPower('rainbow');
+                    else if (nb.powerType === 'gustav') activateBossPower('gustav');
+                    else if (nb.powerType === 'jan' || nb.powerType === 'mayor') {
+                      if (bossJanTimer > 0 || bossMayorTimer > 0 || bossGustavTimer > 0) activateBossPower(nb.powerType);
+                      else { queuedPower = nb.powerType; updateBossHUD(); }
+                    }
+                  } else nb.color = theme.brickDark;
+                }
+              });
+            } else if (bossJanTimer > 0) AudioFX.playArrowHit();
+            else AudioFX.playBrickHit();
+
+            br.hp--;
+            if (br.hp > 0) { br.color = theme.brickDark; break; }
+            br.alive = false;
+            if (br.powerType === 'rainbow') activateBossPower('rainbow');
+            else if (br.powerType === 'gustav') activateBossPower('gustav');
+            else if (br.powerType === 'jan' || br.powerType === 'mayor') {
+              if (bossJanTimer > 0 || bossMayorTimer > 0 || bossGustavTimer > 0) activateBossPower(br.powerType);
+              else { queuedPower = br.powerType; updateBossHUD(); }
+            }
+            break;
+          }
+        }
+
+        if (b.x + b.r > bossRect.x && b.x - b.r < bossRect.x + bossRect.w && b.y + b.r > bossRect.y && b.y - b.r < bossRect.y + bossRect.h) {
+          bossHp--; bossWave++; bossHitFlash = 0.28;
+          if (bossMayorTimer > 0) AudioFX.playBombermanBoom(); else if (bossJanTimer > 0) AudioFX.playArrowHit();
+          AudioFX.playBossHit();
+          if (bossHp <= 0) {
+            AudioFX.stopAllMusic(); speakBossAngry('NOOOOO!', true); bossDeathTimer = 2.2;
+            const pcx = bossRect.x + bossRect.w / 2, pcy = bossRect.y + bossRect.h / 2;
+            bossDeathPieces = [
+              { x: pcx - 32, y: pcy - 18, w: 58, h: 36, vx: -190, vy: -240, rot: 0, vrot: -3.2, color: theme.robe },
+              { x: pcx + 32, y: pcy - 18, w: 58, h: 36, vx: 210, vy: -220, rot: 0, vrot: 3.6, color: '#1f2937' },
+              { x: pcx, y: pcy - 28, w: 62, h: 34, vx: 20, vy: -310, rot: 0, vrot: 2.1, color: theme.trim }
+            ];
+            AudioFX.playShatter(); return;
+          }
+          speakBossAngry(BOSS_PAIN_SHOUTS[Math.floor(Math.random() * BOSS_PAIN_SHOUTS.length)], false);
+          buildBossBricks(); balls = []; waitingForBricks = true; updateBossHUD(); break;
+        }
+
+        if (b.y - b.r > h) {
+          if (balls.length > 1) { balls.splice(i, 1); continue; }
+          playerBossHp--; playerHurtTimer = 1.0; AudioFX.playHurt();
+          dangerOverlay.classList.add('hurt-flash'); setTimeout(function () { dangerOverlay.classList.remove('hurt-flash'); }, 1000);
+          updateBossHUD();
+          if (playerBossHp <= 0) { handleBossPlayerFatalHit(theme, 'Defeated by ' + theme.displayName + '!'); return; }
+          resetMainBall(); break;
+        }
+
+        let drawR = b.r;
+        if (feverTimer > 0) bossCtx.fillStyle = 'hsl(' + ((now * 0.55) % 360) + ', 100%, 58%)';
+        else if (bossMayorTimer > 0) { const pulse = 0.5 + 0.5 * Math.sin(now * 0.018); bossCtx.fillStyle = pulse > 0.5 ? '#fde047' : '#f59e0b'; drawR = b.r * (0.95 + pulse * 0.22); }
+        else if (bossJanTimer > 0) bossCtx.fillStyle = '#4ade80';
+        else bossCtx.fillStyle = '#38bdf8';
+        bossCtx.beginPath(); bossCtx.arc(b.x, b.y, drawR, 0, Math.PI * 2); bossCtx.fill();
+        bossCtx.strokeStyle = '#ffffff'; bossCtx.lineWidth = 1.5; bossCtx.stroke();
+      }
+    }
+
+    // ============================================================
+    // 11. INPUT HANDLERS
+    // ============================================================
+    function changeLane(delta) {
+      const next = Math.max(0, Math.min(2, lane + delta));
+      if (next !== lane) { lane = next; AudioFX.playWoosh(); }
+    }
+    window.addEventListener('keydown', function (e) {
+      keysDown[e.code] = true;
+      if (state === 'playing') {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') changeLane(-1);
+        else if (e.code === 'ArrowRight' || e.code === 'KeyD') changeLane(1);
+        else if ((e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') && isGrounded) { playerVy = 13.5; isGrounded = false; duckTimer = 0; AudioFX.playJump(); }
+        else if (e.code === 'ArrowDown' || e.code === 'KeyS') { duckTimer = 0.65; AudioFX.playDuck(); }
+      }
+    });
+    window.addEventListener('keyup', function (e) { keysDown[e.code] = false; });
+
+    let touchStartX = 0, touchStartY = 0;
+    window.addEventListener('touchstart', function (e) { touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; }, { passive: true });
+    window.addEventListener('touchend', function (e) {
+      if (state === 'playing') {
+        const dx = e.changedTouches[0].clientX - touchStartX, dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 25) changeLane(dx < 0 ? -1 : 1);
+        else if (dy < -28 && isGrounded) { playerVy = 13.5; isGrounded = false; duckTimer = 0; AudioFX.playJump(); }
+        else if (dy > 28) { duckTimer = 0.65; AudioFX.playDuck(); }
+      }
+    }, { passive: true });
+    bossCanvas.addEventListener('pointermove', function (e) { if (state === 'boss') paddle.x = e.clientX; });
+
+    const tabPowerups = document.getElementById('tab-powerups'), tabSkins = document.getElementById('tab-skins');
+    const panelPowerups = document.getElementById('panel-powerups'), panelSkins = document.getElementById('panel-skins');
+    tabPowerups.addEventListener('click', function () {
+      tabPowerups.className = 'wow-tab-active rounded-lg py-1.5 font-wow text-xs uppercase tracking-wider cursor-pointer';
+      tabSkins.className = 'wow-tab-inactive rounded-lg py-1.5 font-wow text-xs uppercase tracking-wider cursor-pointer';
+      panelPowerups.classList.remove('hidden'); panelSkins.classList.add('hidden');
+    });
+    tabSkins.addEventListener('click', function () {
+      tabSkins.className = 'wow-tab-active rounded-lg py-1.5 font-wow text-xs uppercase tracking-wider cursor-pointer';
+      tabPowerups.className = 'wow-tab-inactive rounded-lg py-1.5 font-wow text-xs uppercase tracking-wider cursor-pointer';
+      panelSkins.classList.remove('hidden'); panelPowerups.classList.add('hidden');
+    });
+
+    function continueRunAfterVictory() {
+      victoryScreen.classList.add('hidden'); victoryScreen.classList.remove('flex');
+      shopScreen.classList.add('hidden'); shopScreen.classList.remove('flex');
+      shopFooterDefault.classList.remove('hidden'); shopFooterVictory.classList.add('hidden');
+      runnerWorldGroup.visible = true; hud.classList.remove('hidden'); hud.classList.add('flex');
+      btnPause.classList.remove('hidden');
+      clearWorldEntities(); AudioFX.startRunMusic(); state = 'playing';
+    }
+
+    document.getElementById('btn-play').addEventListener('click', function () { startRun(false); });
+    document.getElementById('btn-endless').addEventListener('click', function () { startRun(true); });
+    document.getElementById('btn-play-again').addEventListener('click', function () { startRun(endlessMode); });
+    document.getElementById('btn-shop-play').addEventListener('click', function () { startRun(endlessMode); });
+    document.getElementById('btn-start-shop').addEventListener('click', function () {
+      shopReturnTarget = 'start'; shopFooterDefault.classList.remove('hidden'); shopFooterVictory.classList.add('hidden');
+      startScreen.classList.add('hidden'); startScreen.classList.remove('flex'); shopScreen.classList.remove('hidden'); shopScreen.classList.add('flex'); refreshMetaUI();
+    });
+    document.getElementById('btn-visit-shop').addEventListener('click', function () {
+      shopReturnTarget = 'gameover'; shopFooterDefault.classList.remove('hidden'); shopFooterVictory.classList.add('hidden');
+      goScreen.classList.add('hidden'); goScreen.classList.remove('flex'); shopScreen.classList.remove('hidden'); shopScreen.classList.add('flex'); refreshMetaUI();
+    });
+    document.getElementById('btn-shop-back').addEventListener('click', function () {
+      shopScreen.classList.add('hidden'); shopScreen.classList.remove('flex');
+      const target = shopReturnTarget === 'start' ? startScreen : (shopReturnTarget === 'victory' ? victoryScreen : goScreen);
+      target.classList.remove('hidden'); target.classList.add('flex'); refreshMetaUI();
+    });
+    document.getElementById('btn-shop-continue-run').addEventListener('click', continueRunAfterVictory);
+    document.getElementById('btn-shop-start-over').addEventListener('click', function () { startRun(false); });
+    document.getElementById('btn-buy-jan').addEventListener('click', function () { if (bankedGold >= 200 && !shopOwned.jan) { bankedGold -= 200; shopOwned.jan = true; safeSet('jc_banked_gold', bankedGold); saveShopOwned(); refreshMetaUI(); } });
+    document.getElementById('btn-buy-mayor').addEventListener('click', function () { if (bankedGold >= 200 && !shopOwned.mayor) { bankedGold -= 200; shopOwned.mayor = true; safeSet('jc_banked_gold', bankedGold); saveShopOwned(); refreshMetaUI(); } });
+    document.getElementById('btn-buy-gustav').addEventListener('click', function () { if (bankedGold >= 100 && !shopOwned.gustav) { bankedGold -= 100; shopOwned.gustav = true; safeSet('jc_banked_gold', bankedGold); saveShopOwned(); refreshMetaUI(); } });
+    document.getElementById('btn-skin-classic').addEventListener('click', function () { selectOrBuySkin('classic', 0, 'costume'); });
+    document.getElementById('btn-skin-orc').addEventListener('click', function () { selectOrBuySkin('orc', 1, 'costume'); });
+    document.getElementById('btn-skin-undead').addEventListener('click', function () { selectOrBuySkin('undead', 1, 'costume'); });
+    document.getElementById('btn-skin-elf').addEventListener('click', function () { selectOrBuySkin('elf', 1, 'costume'); });
+    document.getElementById('btn-skin-emperor').addEventListener('click', function () { selectOrBuySkin('emperor', 10, 'costume'); });
+    document.getElementById('btn-skin-zaza').addEventListener('click', function () { selectOrBuySkin('zaza', 1, 'zaza'); });
+    document.getElementById('btn-skin-golden').addEventListener('click', function () { selectOrBuySkin('golden', 100000, 'gold'); });
+    document.getElementById('btn-skip-cutscene').addEventListener('click', startBossFight);
+    document.getElementById('btn-credits-skip').addEventListener('click', openVictoryAfterBoss);
+    document.getElementById('btn-victory-continue').addEventListener('click', continueRunAfterVictory);
+    document.getElementById('btn-victory-shop').addEventListener('click', function () {
+      shopReturnTarget = 'victory'; shopFooterDefault.classList.add('hidden'); shopFooterVictory.classList.remove('hidden');
+      victoryScreen.classList.add('hidden'); victoryScreen.classList.remove('flex'); shopScreen.classList.remove('hidden'); shopScreen.classList.add('flex'); refreshMetaUI();
+    });
+    document.getElementById('btn-victory-quit').addEventListener('click', function () { AudioFX.startMenuMusic(); victoryScreen.classList.add('hidden'); victoryScreen.classList.remove('flex'); startScreen.classList.remove('hidden'); startScreen.classList.add('flex'); state = 'menu'; refreshMetaUI(); });
+    btnPause.addEventListener('click', openPauseMenu);
+    document.getElementById('btn-boss-pause').addEventListener('click', openPauseMenu);
+    document.getElementById('btn-resume').addEventListener('click', resumeFromPause);
+    btnRestartWave.addEventListener('click', restartCurrentBossWave);
+    document.getElementById('btn-pause-quit').addEventListener('click', quitToMenuFromPause);
+    document.getElementById('popup-file-input').addEventListener('change', function (e) {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = function (ev) { customPopupSrc = ev.target.result; popupImg.src = customPopupSrc; document.getElementById('popup-file-status').textContent = 'Custom loaded'; };
+      r.readAsDataURL(f);
+    });
+
+    // ============================================================
+    // 12. MAIN ANIMATION LOOP
+    // ============================================================
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      if (state === 'pausedMenu' || state === 'credits' || state === 'gameover') return;
+      if (state === 'unpauseCountdown') {
+        countdownTimer -= dt;
+        const cInt = Math.ceil(countdownTimer);
+        if (cInt !== lastCountdownInt && cInt > 0) {
+          lastCountdownInt = cInt;
+          countdownNumber.textContent = String(cInt);
+          countdownNumber.classList.remove('countdown-pop'); void countdownNumber.offsetWidth; countdownNumber.classList.add('countdown-pop');
+          AudioFX.playCountdownBeep(false);
+        }
+        if (countdownTimer <= 0) {
+          countdownOverlay.classList.add('hidden'); countdownOverlay.classList.remove('flex');
+          AudioFX.playCountdownBeep(true); state = pausedFromState; pausedFromState = null;
+        }
+        return;
+      }
+      if (state === 'pausedPopup') { popupPauseTimer -= dt; if (popupPauseTimer <= 0) { popupOverlay.classList.add('hidden'); popupCooldown = 20.0; state = 'playing'; } return; }
+      if (state === 'boss') { updateAndDrawBoss(dt); return; }
+      if (state === 'victory') { updateAndDrawVictoryDance(dt); return; }
+
+      if (state === 'finalBeamCutscene') {
+        finalBeamCutsceneTimer += dt;
+        const t = finalBeamCutsceneTimer;
+        if (fcBeam) { const grow = Math.min(1, t / 0.8); fcBeam.scale.set(grow, 1, grow); fcBeam.material.color.setHSL((t * 1.4) % 1, 1.0, 0.58); }
+        camera.position.set(Math.sin(t * 0.7) * 3.2, 4.2, 11.2); camera.lookAt(0, 2.5, -2.5);
+        if (t >= 3.4) { finalCutsceneGroup.visible = false; cutsceneHud.classList.add('hidden'); cutsceneHud.classList.remove('flex'); finalVictoryStomp = true; showCreditsAndThenVictory(); }
+        renderer.render(scene, camera); return;
+      }
+
+      if (state === 'cutscene') {
+        cutsceneTimer += dt;
+        cutsceneFade.style.opacity = String(Math.max(0, 0.92 - (cutsceneTimer / 1.8) * 0.92));
+        if (cutsceneTimer < 1.8) {
+          csJack.position.z = 4 - (cutsceneTimer / 1.8) * 3.5; csJack.rotation.y = Math.sin(cutsceneTimer * 4) * 0.25;
+          camera.position.set(0, 4.5, 9.5); camera.lookAt(0, 2.2, -3);
+        } else if (cutsceneTimer < 3.4) {
+          if (!dwarfSlamPlayed) { dwarfSlamPlayed = true; AudioFX.playMenacing(); cutsceneCaption.textContent = getBossTheme(bossTier).displayName + ' descends!'; }
+          const t = Math.min(1, (cutsceneTimer - 1.8) / 0.55), ease = 1 - Math.pow(1 - t, 3);
+          csBoss.position.y = 18 - ease * 18;
+          camera.position.set(Math.sin(cutsceneTimer * 1.4) * 0.4, 3.8 + ease * 1.8, 10.5); camera.lookAt(0, 4.2, -5);
+        } else startBossFight();
+        renderer.render(scene, camera); return;
+      }
+
+      if (state === 'menu') {
+        roadTex.offset.y += 10 * dt * ROAD_UV_PER_UNIT;
+        castles.forEach(function (c) { c.position.z += 10 * dt; if (c.position.z > 18) c.position.z -= 176; });
+        camera.position.set(Math.sin(now * 0.0004) * 1.4, 5.8, 10.6);
+        camera.lookAt(0, 1.8, -10);
+        renderer.render(scene, camera); return;
+      }
+
+      if (state === 'playing' || state === 'taper' || state === 'approach') {
+        const s = state === 'approach' ? Math.max(5, speed * Math.max(0.22, approachTimer / 3.2)) : speed;
+        roadTex.offset.y += s * dt * ROAD_UV_PER_UNIT;
+        castles.forEach(function (c) { c.position.z += s * dt; if (c.position.z > 18) c.position.z -= 176; });
+        const bobY = state === 'playing' && isGrounded ? Math.abs(Math.sin(runTime * 11)) * 0.14 : 0;
+        camera.position.x = 0;
+        camera.position.y += ((6.2 + bobY) - camera.position.y) * Math.min(1, dt * 8);
+        camera.position.z += (11.2 - camera.position.z) * Math.min(1, dt * 6);
+        camera.lookAt(0, 1.6, -10);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i]; p.life -= dt;
+        if (p.rev) {
+          const t = 1 - Math.max(0, p.life / p.maxLife), ease = 1 - Math.pow(1 - t, 3);
+          p.mesh.position.lerpVectors(p.startPos, p.target, ease); p.mesh.rotation.x -= dt * 4; p.mesh.material.opacity = Math.min(1, t * 2);
+        } else { p.vy -= 22 * dt; p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt; p.mesh.material.opacity = Math.max(0, p.life); }
+        if (p.life <= 0) { runnerWorldGroup.remove(p.mesh); particles.splice(i, 1); }
+      }
+
+      if (state === 'resurrecting') { resurrectTimer -= dt; if (resurrectTimer <= 0) { playerModel.visible = true; gustavRunnerGroup.visible = false; botRogueTimer = 0; mayorHits = 0; mayorTimer = 0; janTimer = 0; clearWorldEntities(); btnPause.classList.remove('hidden'); state = 'playing'; } renderer.render(scene, camera); return; }
+      if (state === 'dying') { deathTimer -= dt; if (deathTimer <= 0) finalizeGameOver(); renderer.render(scene, camera); return; }
+
+      if (state === 'taper') {
+        taperTimer -= dt; playerGroup.position.x += (0 - playerGroup.position.x) * Math.min(1, dt * 8);
+        if (taperTimer <= 0) { clearWorldEntities(); state = 'approach'; approachTimer = 3.2; castleGateGroup.visible = true; castleGateGroup.position.set(0, 0, -76); cutsceneFade.classList.remove('hidden'); }
+        renderer.render(scene, camera); return;
+      }
+      if (state === 'approach') {
+        approachTimer -= dt;
+        const slowFactor = Math.max(0.22, approachTimer / 3.2);
+        castleGateGroup.position.z += speed * slowFactor * dt;
+        chaserGroup.position.z += speed * 0.45 * dt;
+        if (chaserGroup.position.z > 16) chaserGroup.visible = false;
+        cutsceneFade.style.opacity = String(Math.max(0, Math.min(0.92, (1.4 - approachTimer) / 1.4 * 0.92)));
+        if (castleGateGroup.position.z >= -2.5 || approachTimer <= 0) {
+          clearWorldEntities();
+          startCutscene();
+        }
+        renderer.render(scene, camera); return;
+      }
+
+      // Active Runner Mode
+      runTime += dt;
+      speed = Math.min(54, 26 + runTime * 0.48);
+      score += speed * dt * 11;
+      hudScore.textContent = Math.floor(score).toLocaleString();
+      hudCoins.textContent = runCoins;
+      if (chaserGroup.visible) {
+        chaserGroup.position.x += (playerGroup.position.x - chaserGroup.position.x) * Math.min(1, dt * 7);
+        chaserGroup.rotation.x = 0.25 + Math.sin(runTime * 15) * 0.08;
+        if (runTime >= 3.0) {
+          chaserGroup.position.z += speed * 0.55 * dt;
+          if (chaserGroup.position.z > 16) chaserGroup.visible = false;
+        }
+      }
+
+      if (!popupUsedThisRun && popupCooldown <= 0 && Math.floor(score) >= 3500) {
+        popupRollAccum += dt;
+        if (popupRollAccum >= 1.0) {
+          popupRollAccum = 0;
+          if (Math.random() < 0.008) { popupUsedThisRun = true; popupImg.src = customPopupSrc; popupOverlay.classList.remove('hidden'); popupPauseTimer = 2.0; state = 'pausedPopup'; return; }
+        }
+      } else if (popupCooldown > 0) popupCooldown -= dt;
+
+      if (!endlessMode && score >= nextBossScore && isFinite(nextBossScore)) { clearWorldEntities(); state = 'taper'; taperTimer = 2.6; return; }
+
+      playerGroup.position.x += (LANES[lane] - playerGroup.position.x) * Math.min(1, dt * 14);
+      const laneLean = (playerGroup.position.x - LANES[lane]) * 0.14;
+      playerModel.rotation.z += (laneLean - playerModel.rotation.z) * Math.min(1, dt * 12);
+      if (isGrounded && duckTimer <= 0) {
+        playerModel.rotation.x = 0.08;
+        pFootL.position.z = Math.sin(runTime * 16) * 0.22;
+        pFootR.position.z = -Math.sin(runTime * 16) * 0.22;
+      } else {
+        playerModel.rotation.x = duckTimer > 0 ? 0.35 : -0.12;
+        pFootL.position.z = 0;
+        pFootR.position.z = 0;
+      }
+      if (!isGrounded) { playerVy -= 36 * dt; playerY += playerVy * dt; if (playerY <= 0) { playerY = 0; playerVy = 0; isGrounded = true; } }
+      playerGroup.position.y = playerY;
+      if (duckTimer > 0) { duckTimer -= dt; playerModel.scale.set(1.16, 0.56, 1.16); } else { playerModel.scale.set(1, 1, 1); }
+
+      if (botRogueTimer > 0) {
+        botRogueTimer -= dt; elfGroup.visible = true; badgeRogue.classList.remove('hidden'); badgeRogueTime.textContent = Math.max(0, Math.ceil(botRogueTimer)) + 's';
+        botRogueRollAccum += dt;
+        if (botRogueRollAccum >= 1.0) { botRogueRollAccum = 0; if (Math.random() < 0.03) { botRogueTimer = 0; AudioFX.playDisconnect(); showRogueBanner('Rogue disconnected...'); } }
+        if (botRogueTimer <= 0) { elfGroup.visible = false; badgeRogue.classList.add('hidden'); }
+      }
+      if (janTimer > 0) {
+        janTimer -= dt; janOrcGroup.visible = true; janCatGroup.visible = true; badgeJan.classList.remove('hidden'); badgeJanTime.textContent = Math.max(0, Math.ceil(janTimer)) + 's';
+        janShotAccum += dt; if (janShotAccum >= 0.45) { janShotAccum = 0; spawnArrowVolley(); }
+        if (janTimer <= 0) { janOrcGroup.visible = false; janCatGroup.visible = false; badgeJan.classList.add('hidden'); }
+      }
+      if (mayorHits > 0 && mayorTimer > 0) {
+        mayorTimer -= dt; mayorRunnerGroup.visible = true; divineShieldGroup.visible = true; badgeMayor.classList.remove('hidden'); badgeMayorInfo.textContent = mayorHits + ' · ' + Math.max(0, Math.ceil(mayorTimer)) + 's';
+        if (mayorTimer <= 3.0) {
+          mayorBeepAccum += dt;
+          if (mayorBeepAccum >= 0.65) { mayorBeepAccum = 0; AudioFX.playShieldBeep(); }
+        }
+        if (mayorTimer <= 0) { mayorHits = 0; mayorRunnerGroup.visible = false; divineShieldGroup.visible = false; badgeMayor.classList.add('hidden'); }
+      }
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) { spawnPattern(-95, Math.min(0.95, 0.56 + runTime * 0.008)); spawnTimer = Math.max(0.58, 1.35 - runTime * 0.012); }
+
+      for (let i = arrows.length - 1; i >= 0; i--) {
+        const a = arrows[i]; a.life -= dt; a.mesh.position.x += a.vx * dt; a.mesh.position.z += a.vz * dt;
+        let hit = false;
+        for (let j = obstacles.length - 1; j >= 0; j--) {
+          const o = obstacles[j];
+          if (Math.abs(o.position.x - a.mesh.position.x) < 1.25 && Math.abs(o.position.z - a.mesh.position.z) < 2.2) {
+            spawnBurst(o.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0x22c55e, 10, false);
+            runnerWorldGroup.remove(o); obstacles.splice(j, 1); AudioFX.playArrowHit(); hit = true; break;
+          }
+        }
+        if (hit || a.life <= 0) { runnerWorldGroup.remove(a.mesh); arrows.splice(i, 1); }
+      }
+
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i]; o.position.z += speed * dt;
+        if (o.position.z > -1.35 && o.position.z < 1.35 && Math.abs(o.position.x - playerGroup.position.x) < 1.05) {
+          const t = o.userData.type;
+          const cleared = (t === 'stool' && duckTimer > 0) || (t === 'pillar' && playerY > 1.2) || (t === 'dwarf' && playerY > 1.15);
+          if (!cleared) {
+            if (mayorHits > 0) {
+              mayorHits--; AudioFX.playShieldHit(); spawnBurst(o.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xfacc15, 12, false);
+              runnerWorldGroup.remove(o); obstacles.splice(i, 1);
+              showMayorBanner(mayorHits > 0 ? ('Divine shield - ' + mayorHits + ' hits remaining') : 'Divine shield shattered!');
+              if (mayorHits <= 0) { mayorTimer = 0; mayorRunnerGroup.visible = false; divineShieldGroup.visible = false; badgeMayor.classList.add('hidden'); }
+              continue;
+            }
+            triggerDeath(t === 'dwarf' ? 'Smashed by a Dark Iron Dwarf!' : (t === 'stool' ? 'Clotheslined by a wooden bar stool!' : 'Shattered against a stone pillar!'));
+            break;
+          }
+        }
+        if (o.position.z > 14) { runnerWorldGroup.remove(o); obstacles.splice(i, 1); }
+      }
+
+      for (let i = collectibles.length - 1; i >= 0; i--) {
+        const c = collectibles[i]; c.position.z += speed * dt; c.rotation.y += dt * 3.2;
+        if (Math.abs(c.position.z) < 1.45 && Math.abs(c.position.x - playerGroup.position.x) < 1.2) {
+          const t = c.userData.type;
+          if (t === 'coin') { runCoins++; bankedGold++; AudioFX.playCoin(); }
+          else if (t === 'rogue') { botRogueTimer = 20; AudioFX.playRogueFanfare(); showRogueBanner('rogue has joined your party!'); }
+          else if (t === 'jan') { janTimer = 8; AudioFX.playRogueFanfare(); }
+          else if (t === 'mayor') { mayorHits = 3; mayorTimer = 20; mayorBeepAccum = 0; AudioFX.playHeavenlyAaa(); showMayorBanner('Divine shield - 3 hits remaining'); }
+          runnerWorldGroup.remove(c); collectibles.splice(i, 1); continue;
+        }
+        if (c.position.z > 14) { runnerWorldGroup.remove(c); collectibles.splice(i, 1); }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    refreshMetaUI();
+    AudioFX.startMenuMusic();
+    requestAnimationFrame(animate);
+  });
+  </script>
+</body>
+</html>
