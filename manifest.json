@@ -1,5 +1,25 @@
-// ... existing code ...
+{
+  "name": "Jackyy and coke",
+  "short_name": "Jackyy",
   "description": "Flee down the cobblestone road in Blackrock Depths. Dodge wooden bar stools, stone pillars, and dark iron dwarves!",
   "start_url": "./index.html",
   "scope": "./",
-// ... existing code ...
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "theme_color": "#260808",
+  "background_color": "#260808",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
