@@ -1670,6 +1670,7 @@
     let fallingRefillCount = 0;
     let finalBeamCutsceneTimer = 0;
     let finalVictoryStomp = false;
+    let finalBossRewardGranted = false;
     let bossRect = { x: 300, y: 112, w: 160, h: 66 };
     let bossShockwaves = [], bossEmbers = [], bossDeathTimer = 0, bossDeathPieces = [];
     let victoryDanceTimer = 0;
@@ -1868,6 +1869,7 @@
       clearWorldEntities(); applyBottleSkin(equippedSkin);
       endlessMode = !!isEndless;
       state = 'playing'; score = 0; runCoins = 0; speed = 26; runTime = 0; spawnTimer = 0;
+      finalBossRewardGranted = false;
       lane = 1; playerY = 0; playerVy = 0; isGrounded = true; duckTimer = 0;
       botRogueTimer = 0; botRogueRollAccum = 0; janTimer = 0; janShotAccum = 0; mayorHits = 0; mayorTimer = 0; mayorBeepAccum = 0;
       popupUsedThisRun = false; popupRollAccum = 0; popupPauseTimer = 0; popupCooldown = 0;
@@ -1940,18 +1942,28 @@
 
     function showCreditsAndThenVictory() {
       state = 'credits';
+      if (!finalBossRewardGranted) {
+        zazaCoins++;
+        safeSet('jc_zaza_coins', zazaCoins);
+        finalBossRewardGranted = true;
+      }
+      if (Math.floor(score) > bestScore) {
+        bestScore = Math.floor(score);
+        safeSet('jc_best_score', bestScore);
+      }
+      safeSet('jc_banked_gold', bankedGold);
       creditsScreen.classList.remove('hidden'); creditsScreen.classList.add('flex');
       creditsContent.classList.remove('credits-roll'); void creditsContent.offsetWidth; creditsContent.classList.add('credits-roll');
       AudioFX.startCreditsMusic();
     }
 
     function openVictoryAfterBoss() {
+      if (state !== 'credits' && state !== 'boss') return;
       creditsScreen.classList.add('hidden'); creditsScreen.classList.remove('flex');
       AudioFX.startVictoryMusic();
       const theme = getBossTheme(bossTier);
       const isFinalBoss = (bossTier === 6);
       if (isFinalBoss) {
-        zazaCoins++; safeSet('jc_zaza_coins', zazaCoins);
         document.getElementById('victory-reward-label').textContent = 'Zaza Coin';
         document.getElementById('victory-reward-val').innerHTML = '+1 🍃 (' + zazaCoins + ')';
       } else {
@@ -2897,6 +2909,9 @@
     document.getElementById('btn-skin-golden').addEventListener('click', function () { selectOrBuySkin('golden', 100000, 'gold'); });
     document.getElementById('btn-skip-cutscene').addEventListener('click', startBossFight);
     document.getElementById('btn-credits-skip').addEventListener('click', openVictoryAfterBoss);
+    creditsContent.addEventListener('animationend', function (event) {
+      if (event.animationName === 'creditsScroll') openVictoryAfterBoss();
+    });
     document.getElementById('btn-victory-continue').addEventListener('click', continueRunAfterVictory);
     document.getElementById('btn-victory-shop').addEventListener('click', function () {
       shopReturnTarget = 'victory'; shopFooterDefault.classList.add('hidden'); shopFooterVictory.classList.remove('hidden');
