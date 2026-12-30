@@ -1,5 +1,5 @@
 // Cache name — bump version number whenever you update the game HTML
-const CACHE_NAME = 'jackyy-and-coke-v5';
+const CACHE_NAME = 'jackyy-and-coke-v6';
 
 // Core files to cache for offline play
 const ASSETS_TO_CACHE = [
